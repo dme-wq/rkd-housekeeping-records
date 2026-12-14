@@ -1,0 +1,706 @@
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowDownUp,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  ExternalLink,
+  Eye,
+  Filter,
+  Moon,
+  Paperclip,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  Sun,
+} from 'lucide-react';
+import type { FilterState, HousekeepingRecord, SyncMode } from '../types';
+import {
+  formatTimeAgo,
+  getOffsetIso,
+  getStartOfMonthIso,
+  getTodayIso,
+} from '../utils/date';
+import { DatePicker } from './DatePicker';
+
+interface RecordsDataTableProps {
+  records: HousekeepingRecord[];
+  sweepers: string[];
+  loading: boolean;
+  syncing: boolean;
+  mode: SyncMode;
+  lastSyncedAt: Date | null;
+  autoRefresh: boolean;
+  onToggleAutoRefresh: () => void;
+  onRefresh: () => void;
+  onSelectRecord: (record: HousekeepingRecord) => void;
+}
+
+type SortKey = 'timestamp' | 'uniqueId' | 'entryDate' | 'shiftTiming' | 'sweeperName';
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function escapeCsv(val: string): string {
+  const s = String(val || '').replace(/"/g, '""');
+  return `"${s}"`;
+}
+
+export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
+  records,
+  sweepers,
+  loading,
+  syncing,
+  mode,
+  lastSyncedAt,
+  autoRefresh,
+  onToggleAutoRefresh,
+  onRefresh,
+  onSelectRecord,
+}) => {
+  const [filters, setFilters] = useState<FilterState>({
+    search: '',
+    sweeper: '',
+    shift: '',
+    areaTask: '',
+    dateFrom: '',
+    dateTo: '',
+  });
+  const [sortKey, setSortKey] = useState<SortKey>('timestamp');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const uniqueTasks = useMemo(() => {
+    const set = new Set<string>();
+    records.forEach((r) => {
+      if (r.areaTask) set.add(r.areaTask);
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [records]);
+
+  const sweeperFilterOptions = useMemo(() => {
+    const set = new Set<string>(sweepers);
+    records.forEach((r) => {
+      if (r.sweeperName) set.add(r.sweeperName);
+    });
+    return Array.from(set);
+  }, [sweepers, records]);
+
+  const filteredRecords = useMemo(() => {
+    const q = filters.search.trim().toLowerCase();
+
+    return records.filter((r) => {
+      if (filters.sweeper && r.sweeperName.toLowerCase() !== filters.sweeper.toLowerCase()) {
+        return false;
+      }
+      if (filters.shift && r.shiftTiming.toLowerCase() !== filters.shift.toLowerCase()) {
+        return false;
+      }
+      if (filters.areaTask && r.areaTask.toLowerCase() !== filters.areaTask.toLowerCase()) {
+        return false;
+      }
+      if (filters.dateFrom && r.entryDateIso && r.entryDateIso < filters.dateFrom) {
+        return false;
+      }
+      if (filters.dateTo && r.entryDateIso && r.entryDateIso > filters.dateTo) {
+        return false;
+      }
+      if (q) {
+        const haystack = [
+          r.uniqueId,
+          r.sweeperName,
+          r.areaTask,
+          r.notes,
+          r.entryDate,
+          r.shiftTiming,
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [records, filters]);
+
+  const sortedRecords = useMemo(() => {
+    const copy = [...filteredRecords];
+    copy.sort((a, b) => {
+      let cmp = 0;
+      if (sortKey === 'timestamp') {
+        cmp = (a.timestampIso || a.timestamp).localeCompare(b.timestampIso || b.timestamp);
+      } else if (sortKey === 'entryDate') {
+        cmp = (a.entryDateIso || a.entryDate).localeCompare(b.entryDateIso || b.entryDate);
+      } else if (sortKey === 'uniqueId') {
+        const seqA = Number(a.uniqueId.split('/').pop() || 0);
+        const seqB = Number(b.uniqueId.split('/').pop() || 0);
+        cmp = a.uniqueId.slice(0, 14).localeCompare(b.uniqueId.slice(0, 14)) || seqA - seqB;
+      } else {
+        cmp = String(a[sortKey] || '').localeCompare(String(b[sortKey] || ''));
+      }
+      return sortDir === 'asc' ? cmp : -cmp;
+    });
+    return copy;
+  }, [filteredRecords, sortKey, sortDir]);
+
+  const totalPages = Math.max(1, Math.ceil(sortedRecords.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginated = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return sortedRecords.slice(start, start + pageSize);
+  }, [sortedRecords, safePage, pageSize]);
+
+  const activeFilterCount = [
+    filters.search,
+    filters.sweeper,
+    filters.shift,
+    filters.areaTask,
+    filters.dateFrom,
+    filters.dateTo,
+  ].filter(Boolean).length;
+
+  const updateFilter = <K extends keyof FilterState>(key: K, val: FilterState[K]) => {
+    setFilters((prev) => ({ ...prev, [key]: val }));
+    setPage(1);
+  };
+
+  const clearFilters = () => {
+    setFilters({
+      search: '',
+      sweeper: '',
+      shift: '',
+      areaTask: '',
+      dateFrom: '',
+      dateTo: '',
+    });
+    setPage(1);
+  };
+
+  const toggleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortKey(key);
+      setSortDir(key === 'timestamp' || key === 'entryDate' ? 'desc' : 'asc');
+    }
+  };
+
+  const handleExportCsv = () => {
+    const headers = [
+      'Timestamp',
+      'Unique ID',
+      'Entry Date',
+      'Shift/Timing',
+      'Sweeper Name',
+      'Area/Department/Cleaning Task',
+      'Notes/Remarks',
+      'Photo and PDF Attachement',
+    ];
+    const rows = sortedRecords.map((r) =>
+      [
+        escapeCsv(r.timestamp),
+        escapeCsv(r.uniqueId),
+        escapeCsv(r.entryDate),
+        escapeCsv(r.shiftTiming),
+        escapeCsv(r.sweeperName),
+        escapeCsv(r.areaTask),
+        escapeCsv(r.notes),
+        escapeCsv(r.attachments.map((a) => a.url).join(' | ')),
+      ].join(',')
+    );
+    const csv = [headers.map(escapeCsv).join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `rkd-housekeeping-records-${getTodayIso()}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const todayIso = getTodayIso();
+  const last7Iso = getOffsetIso(-6);
+  const monthStartIso = getStartOfMonthIso();
+
+  return (
+    <section className="rounded-2xl border border-slate-200/90 bg-white shadow-sm shadow-slate-900/5">
+      {/* Table Top Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-7">
+        <div className="flex flex-wrap items-center gap-3">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+                Live Housekeeping Records
+              </h2>
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
+                {filteredRecords.length}
+                {filteredRecords.length !== records.length ? ` / ${records.length}` : ''}
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs text-slate-500">
+              {mode === 'live'
+                ? 'Synced with Google Sheet "Records" tab'
+                : 'Previewing local demo records — connect Google Sheet for live sync'}
+              {lastSyncedAt && ` • Updated ${formatTimeAgo(lastSyncedAt)}`}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onToggleAutoRefresh}
+            className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+              autoRefresh
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+            }`}
+            title="Auto-refresh every 15 seconds"
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                autoRefresh ? 'animate-pulse bg-emerald-500' : 'bg-slate-300'
+              }`}
+            />
+            Real-Time {autoRefresh ? 'ON' : 'OFF'}
+          </button>
+
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={syncing}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin text-indigo-600' : ''}`} />
+            Sync
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={sortedRecords.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+          >
+            <Download className="h-3.5 w-3.5" />
+            CSV
+          </button>
+        </div>
+      </div>
+
+      {/* Filters Toolbar */}
+      <div className="space-y-3 border-b border-slate-100 bg-slate-50/60 px-5 py-4 sm:px-7">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+            <Filter className="h-3.5 w-3.5 text-indigo-500" />
+            <span>Filter Records</span>
+            {activeFilterCount > 0 && (
+              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-bold text-indigo-700">
+                {activeFilterCount} active
+              </span>
+            )}
+          </div>
+
+          {/* Quick Date Range Presets */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setFilters((f) => ({ ...f, dateFrom: todayIso, dateTo: todayIso }));
+                setPage(1);
+              }}
+              className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                filters.dateFrom === todayIso && filters.dateTo === todayIso
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-indigo-50 hover:text-indigo-700'
+              }`}
+            >
+              Today
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFilters((f) => ({ ...f, dateFrom: last7Iso, dateTo: todayIso }));
+                setPage(1);
+              }}
+              className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                filters.dateFrom === last7Iso && filters.dateTo === todayIso
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-indigo-50 hover:text-indigo-700'
+              }`}
+            >
+              Last 7 Days
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFilters((f) => ({ ...f, dateFrom: monthStartIso, dateTo: todayIso }));
+                setPage(1);
+              }}
+              className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                filters.dateFrom === monthStartIso && filters.dateTo === todayIso
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-indigo-50 hover:text-indigo-700'
+              }`}
+            >
+              This Month
+            </button>
+
+            {activeFilterCount > 0 && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-100"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Clear
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Filter Inputs Grid */}
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
+          {/* Search */}
+          <div className="relative lg:col-span-2">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={filters.search}
+              onChange={(e) => updateFilter('search', e.target.value)}
+              placeholder="Search ID, sweeper, task, notes..."
+              className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            />
+          </div>
+
+          {/* Sweeper Dropdown */}
+          <div className="relative">
+            <select
+              value={filters.sweeper}
+              onChange={(e) => updateFilter('sweeper', e.target.value)}
+              aria-label="Filter by Sweeper Name"
+              className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-3 py-2 pr-8 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            >
+              <option value="">All Sweepers</option>
+              {sweeperFilterOptions.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          </div>
+
+          {/* Shift Dropdown */}
+          <div className="relative">
+            <select
+              value={filters.shift}
+              onChange={(e) => updateFilter('shift', e.target.value)}
+              aria-label="Filter by Shift/Timing"
+              className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-3 py-2 pr-8 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            >
+              <option value="">All Shifts</option>
+              <option value="Morning Shift">Morning Shift</option>
+              <option value="Evening Shift">Evening Shift</option>
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          </div>
+
+          {/* Date Range: From */}
+          <div>
+            <DatePicker
+              compact
+              allowClear
+              placeholder="From Date"
+              value={filters.dateFrom}
+              onChange={(val) => updateFilter('dateFrom', val)}
+            />
+          </div>
+
+          {/* Date Range: To */}
+          <div>
+            <DatePicker
+              compact
+              allowClear
+              placeholder="To Date"
+              value={filters.dateTo}
+              onChange={(val) => updateFilter('dateTo', val)}
+            />
+          </div>
+        </div>
+
+        {/* Optional Area/Task Dropdown when there are multiple distinct tasks */}
+        {uniqueTasks.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <span className="text-[11px] font-semibold text-slate-500">Area / Task:</span>
+            <div className="relative w-full max-w-xs">
+              <select
+                value={filters.areaTask}
+                onChange={(e) => updateFilter('areaTask', e.target.value)}
+                aria-label="Filter by Area or Task"
+                className="w-full appearance-none rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 pr-7 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none"
+              >
+                <option value="">All Areas &amp; Cleaning Tasks</option>
+                {uniqueTasks.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-400" />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Table Body */}
+      <div className="overflow-x-auto">
+        <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+          <thead className="bg-slate-50/90 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th className="whitespace-nowrap px-4 py-3.5">
+                <button
+                  type="button"
+                  onClick={() => toggleSort('uniqueId')}
+                  className="inline-flex items-center gap-1 hover:text-slate-800"
+                >
+                  Unique ID
+                  <ArrowDownUp className="h-3 w-3" />
+                </button>
+              </th>
+              <th className="whitespace-nowrap px-4 py-3.5">
+                <button
+                  type="button"
+                  onClick={() => toggleSort('timestamp')}
+                  className="inline-flex items-center gap-1 hover:text-slate-800"
+                >
+                  Timestamp
+                  <ArrowDownUp className="h-3 w-3" />
+                </button>
+              </th>
+              <th className="whitespace-nowrap px-4 py-3.5">
+                <button
+                  type="button"
+                  onClick={() => toggleSort('entryDate')}
+                  className="inline-flex items-center gap-1 hover:text-slate-800"
+                >
+                  Entry Date
+                  <ArrowDownUp className="h-3 w-3" />
+                </button>
+              </th>
+              <th className="whitespace-nowrap px-4 py-3.5">
+                <button
+                  type="button"
+                  onClick={() => toggleSort('shiftTiming')}
+                  className="inline-flex items-center gap-1 hover:text-slate-800"
+                >
+                  Shift / Timing
+                  <ArrowDownUp className="h-3 w-3" />
+                </button>
+              </th>
+              <th className="whitespace-nowrap px-4 py-3.5">
+                <button
+                  type="button"
+                  onClick={() => toggleSort('sweeperName')}
+                  className="inline-flex items-center gap-1 hover:text-slate-800"
+                >
+                  Sweeper Name
+                  <ArrowDownUp className="h-3 w-3" />
+                </button>
+              </th>
+              <th className="whitespace-nowrap px-4 py-3.5">Area / Dept / Task</th>
+              <th className="px-4 py-3.5">Notes / Remarks</th>
+              <th className="whitespace-nowrap px-4 py-3.5">Photo &amp; PDF</th>
+              <th className="px-4 py-3.5 text-right">View</th>
+            </tr>
+          </thead>
+
+          <tbody className="divide-y divide-slate-100 bg-white">
+            {loading && records.length === 0 ? (
+              <tr>
+                <td colSpan={9} className="px-6 py-12 text-center text-sm text-slate-500">
+                  Loading housekeeping records from sheet...
+                </td>
+              </tr>
+            ) : paginated.length === 0 ? (
+              <tr>
+                <td colSpan={9} className="px-6 py-12 text-center">
+                  <p className="text-sm font-semibold text-slate-700">
+                    No matching housekeeping records found
+                  </p>
+                  <p className="mt-1 text-xs text-slate-400">
+                    {activeFilterCount > 0
+                      ? 'Try adjusting or clearing your dropdown or date range filters.'
+                      : 'Submit your first entry using the WebForm above.'}
+                  </p>
+                </td>
+              </tr>
+            ) : (
+              paginated.map((record) => {
+                const isMorning = record.shiftTiming.toLowerCase().includes('morning');
+                return (
+                  <tr
+                    key={`${record.uniqueId}-${record.rowNumber || record.timestamp}`}
+                    onClick={() => onSelectRecord(record)}
+                    className="cursor-pointer transition-colors hover:bg-indigo-50/35"
+                  >
+                    <td className="whitespace-nowrap px-4 py-3.5">
+                      <span className="font-mono-id inline-flex rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-800 ring-1 ring-slate-200/80">
+                        {record.uniqueId || '—'}
+                      </span>
+                    </td>
+
+                    <td className="whitespace-nowrap px-4 py-3.5 text-slate-500">
+                      {record.timestamp || '—'}
+                    </td>
+
+                    <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-slate-800">
+                      {record.entryDate || '—'}
+                    </td>
+
+                    <td className="whitespace-nowrap px-4 py-3.5">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                          isMorning
+                            ? 'bg-amber-50 text-amber-800 ring-1 ring-amber-200/80'
+                            : 'bg-indigo-50 text-indigo-800 ring-1 ring-indigo-200/80'
+                        }`}
+                      >
+                        {isMorning ? (
+                          <Sun className="h-3 w-3 text-amber-600" />
+                        ) : (
+                          <Moon className="h-3 w-3 text-indigo-600" />
+                        )}
+                        {record.shiftTiming}
+                      </span>
+                    </td>
+
+                    <td className="whitespace-nowrap px-4 py-3.5">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-bold text-indigo-700">
+                          {getInitials(record.sweeperName || '?')}
+                        </span>
+                        <span className="font-semibold text-slate-800">
+                          {record.sweeperName}
+                        </span>
+                      </div>
+                    </td>
+
+                    <td className="max-w-[200px] truncate px-4 py-3.5 font-medium text-slate-700">
+                      {record.areaTask}
+                    </td>
+
+                    <td className="max-w-[220px] truncate px-4 py-3.5 text-slate-500">
+                      {record.notes || <span className="text-slate-300">—</span>}
+                    </td>
+
+                    <td
+                      className="whitespace-nowrap px-4 py-3.5"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {record.attachments.length === 0 ? (
+                        <span className="text-slate-300">—</span>
+                      ) : (
+                        <div className="flex flex-wrap gap-1.5">
+                          {record.attachments.slice(0, 2).map((att, idx) => (
+                            <a
+                              key={`${att.url}-${idx}`}
+                              href={att.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2 py-1 text-[11px] font-semibold text-sky-700 ring-1 ring-sky-200 transition hover:bg-sky-100"
+                            >
+                              <Paperclip className="h-3 w-3" />
+                              File {idx + 1}
+                              <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          ))}
+                          {record.attachments.length > 2 && (
+                            <span className="rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-600">
+                              +{record.attachments.length - 2}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </td>
+
+                    <td className="whitespace-nowrap px-4 py-3.5 text-right">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectRecord(record);
+                        }}
+                        className="rounded-lg p-1.5 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600"
+                        title="View Full Record"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination Footer */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-3.5 text-xs text-slate-500 sm:px-7">
+        <div className="flex items-center gap-2">
+          <span>Rows per page:</span>
+          <select
+            value={pageSize}
+            onChange={(e) => {
+              setPageSize(Number(e.target.value));
+              setPage(1);
+            }}
+            className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 focus:outline-none"
+          >
+            <option value={10}>10</option>
+            <option value={25}>25</option>
+            <option value={50}>50</option>
+          </select>
+          <span className="ml-2">
+            Showing{' '}
+            <span className="font-semibold text-slate-700">
+              {sortedRecords.length === 0 ? 0 : (safePage - 1) * pageSize + 1}
+            </span>
+            –
+            <span className="font-semibold text-slate-700">
+              {Math.min(safePage * pageSize, sortedRecords.length)}
+            </span>{' '}
+            of <span className="font-semibold text-slate-700">{sortedRecords.length}</span>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled={safePage <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" />
+            Prev
+          </button>
+          <span className="px-2 font-semibold text-slate-700">
+            Page {safePage} of {totalPages}
+          </span>
+          <button
+            type="button"
+            disabled={safePage >= totalPages}
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
+          >
+            Next
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+};
