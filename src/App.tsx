@@ -6,7 +6,6 @@ import { RecordDetailModal } from './components/RecordDetailModal';
 import { RecordsDataTable } from './components/RecordsDataTable';
 import {
   DEFAULT_SWEEPERS,
-  GITHUB_REPO_URL,
   RKD_LOGO_URL,
 } from './config';
 import {
@@ -140,16 +139,8 @@ export function App() {
       </main>
 
       {/* Footer */}
-      <footer className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 pb-8 pt-1 text-[11px] text-[#86868b] sm:px-6">
-        <span>RKD HouseKeeping Records</span>
-        <a
-          href={GITHUB_REPO_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="font-medium text-[#6e6e73] transition hover:text-[#0071e3]"
-        >
-          GitHub Repository
-        </a>
+      <footer className="mx-auto flex max-w-5xl items-center justify-center px-4 pb-8 pt-1 text-[11px] text-[#86868b] sm:px-6">
+        <span>RKD HouseKeeping Records &middot; RKD Group</span>
       </footer>
 
       {/* Modals */}
