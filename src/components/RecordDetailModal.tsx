@@ -30,7 +30,7 @@ export const RecordDetailModal: React.FC<RecordDetailModalProps> = ({ record, on
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">

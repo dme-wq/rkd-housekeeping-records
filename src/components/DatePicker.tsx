@@ -91,7 +91,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           setOpen((o) => !o);
         }}
         className={`group flex w-full items-center justify-between rounded-xl border bg-white text-left transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 ${
-          compact ? 'px-3 py-2 text-xs' : 'px-3.5 py-2.5 text-sm'
+          compact ? 'min-h-[42px] px-3 py-2 text-xs' : 'min-h-[46px] px-3.5 py-2.5 text-base sm:text-sm'
         } ${
           open
             ? 'border-indigo-500 ring-2 ring-indigo-500/20'
@@ -137,13 +137,18 @@ export const DatePicker: React.FC<DatePickerProps> = ({
       </button>
 
       {open && (
-        <div className="absolute left-0 z-50 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xl shadow-slate-900/10">
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-slate-900/35 backdrop-blur-[1px] sm:hidden"
+            onClick={() => setOpen(false)}
+          />
+          <div className="fixed inset-x-4 bottom-4 z-50 mx-auto w-auto max-w-sm rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl shadow-slate-900/20 sm:absolute sm:inset-auto sm:left-0 sm:mt-2 sm:w-72 sm:p-3.5 sm:shadow-xl sm:shadow-slate-900/10">
           {/* Header */}
           <div className="mb-3 flex items-center justify-between">
             <button
               type="button"
               onClick={() => shiftMonth(-1)}
-              className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+              className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 sm:p-1.5"
               aria-label="Previous month"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -154,7 +159,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             <button
               type="button"
               onClick={() => shiftMonth(1)}
-              className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+              className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 sm:p-1.5"
               aria-label="Next month"
             >
               <ChevronRight className="h-4 w-4" />
@@ -171,7 +176,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           </div>
 
           {/* Days grid */}
-          <div className="grid grid-cols-7 gap-0.5">
+          <div className="grid grid-cols-7 gap-1 sm:gap-0.5">
             {calendarDays.map((cell) => {
               const isSelected = cell.iso === value;
               const isToday = cell.iso === todayIso;
@@ -183,7 +188,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                     onChange(cell.iso);
                     setOpen(false);
                   }}
-                  className={`flex h-8 w-full items-center justify-center rounded-lg text-xs font-medium transition ${
+                  className={`flex h-10 w-full items-center justify-center rounded-xl text-xs font-medium transition sm:h-8 sm:rounded-lg ${
                     isSelected
                       ? 'bg-indigo-600 font-semibold text-white shadow-sm shadow-indigo-600/30'
                       : isToday
@@ -208,7 +213,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                   onChange(getTodayIso());
                   setOpen(false);
                 }}
-                className="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700"
+                className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700 sm:px-2.5 sm:py-1 sm:text-[11px]"
               >
                 Today
               </button>
@@ -218,7 +223,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                   onChange(getOffsetIso(-1));
                   setOpen(false);
                 }}
-                className="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700"
+                className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700 sm:px-2.5 sm:py-1 sm:text-[11px]"
               >
                 Yesterday
               </button>
@@ -230,13 +235,14 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                   onChange('');
                   setOpen(false);
                 }}
-                className="text-[11px] font-medium text-slate-500 hover:text-rose-600"
+                className="px-2 py-1 text-xs font-medium text-slate-500 hover:text-rose-600 sm:text-[11px]"
               >
                 Clear
               </button>
             )}
           </div>
         </div>
+        </>
       )}
     </div>
   );

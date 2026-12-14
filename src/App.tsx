@@ -113,49 +113,51 @@ export function App() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-50 to-indigo-50/30">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-600/30">
-              <Sparkles className="h-5 w-5" />
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-3.5 py-3 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-600/30 sm:h-10 sm:w-10">
+              <Sparkles className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <div>
-              <h1 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
+            <div className="min-w-0">
+              <h1 className="truncate text-sm font-extrabold tracking-tight text-slate-900 sm:text-lg">
                 RKD HouseKeeping Records
               </h1>
-              <p className="text-[11px] font-medium text-slate-500">
-                Daily Cleaning Log &bull; Google Sheets &amp; Drive Integrated
+              <p className="truncate text-[11px] font-medium text-slate-500">
+                Daily Cleaning Log &bull; Google Sheets &amp; Drive
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <a
-              href={SHEET_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
-            >
-              <Sheet className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Google Sheet</span>
-              <ExternalLink className="h-3 w-3" />
-            </a>
+          <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <a
+                href={SHEET_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 sm:px-3 sm:py-2"
+              >
+                <Sheet className="h-3.5 w-3.5" />
+                <span>Sheet</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
 
-            <a
-              href={DRIVE_FOLDER_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50/80 px-3 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-100"
-            >
-              <FolderOpen className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Drive Folder</span>
-              <ExternalLink className="h-3 w-3" />
-            </a>
+              <a
+                href={DRIVE_FOLDER_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50/80 px-2.5 py-1.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-100 sm:px-3 sm:py-2"
+              >
+                <FolderOpen className="h-3.5 w-3.5" />
+                <span>Drive</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
 
             <button
               type="button"
               onClick={() => setShowSetup(true)}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition sm:gap-2 sm:px-3 sm:py-2 ${
                 mode === 'live'
                   ? 'border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50'
                   : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
@@ -166,7 +168,7 @@ export function App() {
                   mode === 'live' ? 'bg-emerald-500' : 'bg-amber-500'
                 }`}
               />
-              <span>{mode === 'live' ? 'Sheet Connected' : 'Connect Sheet'}</span>
+              <span>{mode === 'live' ? 'Connected' : 'Connect'}</span>
               <Settings2 className="h-3.5 w-3.5 opacity-75" />
             </button>
           </div>
@@ -174,7 +176,7 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl space-y-5 px-3.5 py-4 sm:space-y-6 sm:px-6 sm:py-6 lg:px-8">
         {/* Demo Mode / Error Notices */}
         {mode === 'demo' && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs text-amber-900">

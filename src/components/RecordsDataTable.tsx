@@ -74,6 +74,7 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const uniqueTasks = useMemo(() => {
     const set = new Set<string>();
@@ -363,101 +364,239 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
         </div>
 
         {/* Filter Inputs Grid */}
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
-          {/* Search */}
-          <div className="relative lg:col-span-2">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={filters.search}
-              onChange={(e) => updateFilter('search', e.target.value)}
-              placeholder="Search ID, sweeper, task, notes..."
-              className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            />
-          </div>
-
-          {/* Sweeper Dropdown */}
-          <div className="relative">
-            <select
-              value={filters.sweeper}
-              onChange={(e) => updateFilter('sweeper', e.target.value)}
-              aria-label="Filter by Sweeper Name"
-              className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-3 py-2 pr-8 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        <div className="space-y-2.5">
+          {/* Search + Mobile Filter Toggle Row */}
+          <div className="flex items-center gap-2 sm:hidden">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={filters.search}
+                onChange={(e) => updateFilter('search', e.target.value)}
+                placeholder="Search ID, sweeper, task..."
+                className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-base text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              className={`inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                mobileFiltersOpen || activeFilterCount > 0
+                  ? 'border-indigo-300 bg-indigo-50 text-indigo-700'
+                  : 'border-slate-200 bg-white text-slate-700'
+              }`}
             >
-              <option value="">All Sweepers</option>
-              {sweeperFilterOptions.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <Filter className="h-3.5 w-3.5" />
+              <span>{mobileFiltersOpen ? 'Hide' : 'Filters'}</span>
+            </button>
           </div>
 
-          {/* Shift Dropdown */}
-          <div className="relative">
-            <select
-              value={filters.shift}
-              onChange={(e) => updateFilter('shift', e.target.value)}
-              aria-label="Filter by Shift/Timing"
-              className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-3 py-2 pr-8 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            >
-              <option value="">All Shifts</option>
-              <option value="Morning Shift">Morning Shift</option>
-              <option value="Evening Shift">Evening Shift</option>
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-          </div>
+          <div
+            className={`${
+              mobileFiltersOpen ? 'grid' : 'hidden'
+            } grid-cols-1 gap-2.5 sm:grid sm:grid-cols-2 lg:grid-cols-6`}
+          >
+            {/* Desktop Search */}
+            <div className="relative hidden sm:block lg:col-span-2">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={filters.search}
+                onChange={(e) => updateFilter('search', e.target.value)}
+                placeholder="Search ID, sweeper, task, notes..."
+                className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white py-2 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+            </div>
 
-          {/* Date Range: From */}
-          <div>
-            <DatePicker
-              compact
-              allowClear
-              placeholder="From Date"
-              value={filters.dateFrom}
-              onChange={(val) => updateFilter('dateFrom', val)}
-            />
-          </div>
-
-          {/* Date Range: To */}
-          <div>
-            <DatePicker
-              compact
-              allowClear
-              placeholder="To Date"
-              value={filters.dateTo}
-              onChange={(val) => updateFilter('dateTo', val)}
-            />
-          </div>
-        </div>
-
-        {/* Optional Area/Task Dropdown when there are multiple distinct tasks */}
-        {uniqueTasks.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 pt-0.5">
-            <span className="text-[11px] font-semibold text-slate-500">Area / Task:</span>
-            <div className="relative w-full max-w-xs">
+            {/* Sweeper Dropdown */}
+            <div className="relative">
               <select
-                value={filters.areaTask}
-                onChange={(e) => updateFilter('areaTask', e.target.value)}
-                aria-label="Filter by Area or Task"
-                className="w-full appearance-none rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 pr-7 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none"
+                value={filters.sweeper}
+                onChange={(e) => updateFilter('sweeper', e.target.value)}
+                aria-label="Filter by Sweeper Name"
+                className="min-h-[42px] w-full appearance-none rounded-xl border border-slate-200 bg-white px-3 py-2 pr-8 text-base font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:text-xs"
               >
-                <option value="">All Areas &amp; Cleaning Tasks</option>
-                {uniqueTasks.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
+                <option value="">All Sweepers</option>
+                {sweeperFilterOptions.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-400" />
+              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            </div>
+
+            {/* Shift Dropdown */}
+            <div className="relative">
+              <select
+                value={filters.shift}
+                onChange={(e) => updateFilter('shift', e.target.value)}
+                aria-label="Filter by Shift/Timing"
+                className="min-h-[42px] w-full appearance-none rounded-xl border border-slate-200 bg-white px-3 py-2 pr-8 text-base font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:text-xs"
+              >
+                <option value="">All Shifts</option>
+                <option value="Morning Shift">Morning Shift</option>
+                <option value="Evening Shift">Evening Shift</option>
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            </div>
+
+            {/* Date Range: From */}
+            <div>
+              <DatePicker
+                compact
+                allowClear
+                placeholder="From Date"
+                value={filters.dateFrom}
+                onChange={(val) => updateFilter('dateFrom', val)}
+              />
+            </div>
+
+            {/* Date Range: To */}
+            <div>
+              <DatePicker
+                compact
+                allowClear
+                placeholder="To Date"
+                value={filters.dateTo}
+                onChange={(val) => updateFilter('dateTo', val)}
+              />
             </div>
           </div>
+
+          {/* Optional Area/Task Dropdown when there are multiple distinct tasks */}
+          {uniqueTasks.length > 0 && (
+            <div
+              className={`${
+                mobileFiltersOpen ? 'flex' : 'hidden'
+              } flex-wrap items-center gap-2 pt-0.5 sm:flex`}
+            >
+              <span className="text-[11px] font-semibold text-slate-500">Area / Task:</span>
+              <div className="relative w-full sm:max-w-xs">
+                <select
+                  value={filters.areaTask}
+                  onChange={(e) => updateFilter('areaTask', e.target.value)}
+                  aria-label="Filter by Area or Task"
+                  className="min-h-[40px] w-full appearance-none rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 pr-7 text-base font-medium text-slate-700 focus:border-indigo-500 focus:outline-none sm:min-h-0 sm:text-xs"
+                >
+                  <option value="">All Areas &amp; Cleaning Tasks</option>
+                  {uniqueTasks.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-400" />
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Mobile Card List (< md) */}
+      <div className="divide-y divide-slate-100 md:hidden">
+        {loading && records.length === 0 ? (
+          <div className="px-4 py-10 text-center text-sm text-slate-500">
+            Loading housekeeping records from sheet...
+          </div>
+        ) : paginated.length === 0 ? (
+          <div className="px-4 py-10 text-center">
+            <p className="text-sm font-semibold text-slate-700">
+              No matching housekeeping records found
+            </p>
+            <p className="mt-1 text-xs text-slate-400">
+              {activeFilterCount > 0
+                ? 'Try adjusting or clearing your dropdown or date range filters.'
+                : 'Submit your first entry using the WebForm above.'}
+            </p>
+          </div>
+        ) : (
+          paginated.map((record) => {
+            const isMorning = record.shiftTiming.toLowerCase().includes('morning');
+            return (
+              <div
+                key={`mob-${record.uniqueId}-${record.rowNumber || record.timestamp}`}
+                onClick={() => onSelectRecord(record)}
+                className="cursor-pointer space-y-2.5 p-4 transition-colors active:bg-indigo-50/40"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono-id inline-flex rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-800 ring-1 ring-slate-200/80">
+                    {record.uniqueId || '—'}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-slate-700">
+                      {record.entryDate || '—'}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                        isMorning
+                          ? 'bg-amber-50 text-amber-800 ring-1 ring-amber-200/80'
+                          : 'bg-indigo-50 text-indigo-800 ring-1 ring-indigo-200/80'
+                      }`}
+                    >
+                      {isMorning ? (
+                        <Sun className="h-3 w-3 text-amber-600" />
+                      ) : (
+                        <Moon className="h-3 w-3 text-indigo-600" />
+                      )}
+                      {isMorning ? 'Morning' : 'Evening'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700">
+                    {getInitials(record.sweeperName || '?')}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold text-slate-900">
+                      {record.sweeperName}
+                    </p>
+                    <p className="truncate text-xs font-medium text-indigo-700">
+                      {record.areaTask}
+                    </p>
+                  </div>
+                </div>
+
+                {record.notes && (
+                  <p className="line-clamp-2 text-xs leading-relaxed text-slate-600">
+                    {record.notes}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <span className="text-[11px] text-slate-400">
+                    {record.timestamp || '—'}
+                  </span>
+                  {record.attachments.length > 0 && (
+                    <div
+                      className="flex flex-wrap gap-1.5"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {record.attachments.slice(0, 2).map((att, idx) => (
+                        <a
+                          key={`mob-${att.url}-${idx}`}
+                          href={att.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-700 ring-1 ring-sky-200"
+                        >
+                          <Paperclip className="h-3 w-3" />
+                          File {idx + 1}
+                          <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })
         )}
       </div>
 
-      {/* Table Body */}
-      <div className="overflow-x-auto">
+      {/* Desktop Table Body (md+) */}
+      <div className="hidden overflow-x-auto md:block">
         <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
           <thead className="bg-slate-50/90 text-[11px] font-bold uppercase tracking-wider text-slate-500">
             <tr>
@@ -677,12 +816,12 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex w-full items-center justify-between gap-1.5 sm:w-auto sm:justify-end">
           <button
             type="button"
             disabled={safePage <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40 sm:min-h-0 sm:px-2.5"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             Prev
@@ -694,7 +833,7 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
             type="button"
             disabled={safePage >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40 sm:min-h-0 sm:px-2.5"
           >
             Next
             <ChevronRight className="h-3.5 w-3.5" />
