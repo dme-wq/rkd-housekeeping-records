@@ -122,7 +122,7 @@ export function App() {
                 RKD HouseKeeping Records
               </h1>
               <p className="truncate text-[11px] font-normal text-[#6e6e73]">
-                Daily Cleaning Log &middot; Google Sheets &amp; Drive
+                Daily Cleaning Log &middot; RKD Group
               </p>
             </div>
           </div>
