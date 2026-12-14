@@ -369,26 +369,22 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
   const last7Iso = getOffsetIso(-6);
   const monthStartIso = getStartOfMonthIso();
 
-  const tableStats = useMemo(() => {
-    let morning = 0;
-    let evening = 0;
-    let withAttachments = 0;
-
-    for (const r of filteredRecords) {
-      const shiftLower = r.shiftTiming.toLowerCase();
-      if (shiftLower.includes('morning')) morning += 1;
-      else if (shiftLower.includes('evening')) evening += 1;
-      if (r.attachments.length > 0) withAttachments += 1;
-    }
-
-    return {
-      showing: filteredRecords.length,
-      total: records.length,
-      morning,
-      evening,
-      withAttachments,
-    };
-  }, [filteredRecords, records.length]);
+  let morningCount = 0;
+  let eveningCount = 0;
+  let withAttachmentsCount = 0;
+  for (const r of filteredRecords) {
+    const shiftLower = r.shiftTiming.toLowerCase();
+    if (shiftLower.includes('morning')) morningCount += 1;
+    else if (shiftLower.includes('evening')) eveningCount += 1;
+    if (r.attachments.length > 0) withAttachmentsCount += 1;
+  }
+  const tableStats = {
+    showing: filteredRecords.length,
+    total: records.length,
+    morning: morningCount,
+    evening: eveningCount,
+    withAttachments: withAttachmentsCount,
+  };
 
   return (
     <div className="space-y-3">
