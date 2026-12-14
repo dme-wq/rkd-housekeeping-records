@@ -636,27 +636,27 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
           <div
             className={`${
               mobileFiltersOpen ? 'grid' : 'hidden'
-            } grid-cols-1 gap-2.5 sm:grid sm:grid-cols-2 lg:grid-cols-6`}
+            } grid-cols-1 gap-2.5 sm:grid sm:grid-cols-2 lg:grid-cols-12`}
           >
             {/* Desktop Search */}
-            <div className="relative hidden sm:block lg:col-span-2">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <div className="relative hidden sm:block lg:col-span-4">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86868b]" />
               <input
                 type="text"
                 value={filters.search}
                 onChange={(e) => updateFilter('search', e.target.value)}
                 placeholder="Search ID, sweeper, task, notes..."
-                className="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white py-2 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="min-h-[38px] w-full rounded-xl border border-black/10 bg-white py-1.5 pl-8 pr-3 text-xs text-[#1d1d1f] placeholder:text-[#86868b] focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/15"
               />
             </div>
 
             {/* Sweeper Dropdown */}
-            <div className="relative">
+            <div className="relative lg:col-span-2">
               <select
                 value={filters.sweeper}
                 onChange={(e) => updateFilter('sweeper', e.target.value)}
                 aria-label="Filter by Sweeper Name"
-                className="min-h-[42px] w-full appearance-none rounded-xl border border-slate-200 bg-white px-3 py-2 pr-8 text-base font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:text-xs"
+                className="min-h-[38px] w-full appearance-none rounded-xl border border-black/10 bg-white px-3 py-1.5 pr-8 text-base font-medium text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/15 sm:text-xs"
               >
                 <option value="">All Sweepers</option>
                 {sweeperFilterOptions.map((name) => (
@@ -665,41 +665,39 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86868b]" />
             </div>
 
             {/* Shift Dropdown */}
-            <div className="relative">
+            <div className="relative lg:col-span-2">
               <select
                 value={filters.shift}
                 onChange={(e) => updateFilter('shift', e.target.value)}
                 aria-label="Filter by Shift/Timing"
-                className="min-h-[42px] w-full appearance-none rounded-xl border border-slate-200 bg-white px-3 py-2 pr-8 text-base font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:text-xs"
+                className="min-h-[38px] w-full appearance-none rounded-xl border border-black/10 bg-white px-3 py-1.5 pr-8 text-base font-medium text-[#1d1d1f] focus:border-[#0071e3] focus:outline-none focus:ring-4 focus:ring-[#0071e3]/15 sm:text-xs"
               >
                 <option value="">All Shifts</option>
                 <option value="Morning Shift">Morning Shift</option>
                 <option value="Evening Shift">Evening Shift</option>
               </select>
-              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86868b]" />
             </div>
 
-            {/* Date Range: From */}
-            <div>
+            {/* Date Range: From & To */}
+            <div className="grid grid-cols-2 gap-2 sm:col-span-2 lg:col-span-4">
               <DatePicker
                 compact
                 allowClear
-                placeholder="From Date"
+                align="left"
+                placeholder="From"
                 value={filters.dateFrom}
                 onChange={(val) => updateFilter('dateFrom', val)}
               />
-            </div>
-
-            {/* Date Range: To */}
-            <div>
               <DatePicker
                 compact
                 allowClear
-                placeholder="To Date"
+                align="right"
+                placeholder="To"
                 value={filters.dateTo}
                 onChange={(val) => updateFilter('dateTo', val)}
               />
