@@ -1,11 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  AlertCircle,
-  CalendarCheck,
-  ClipboardList,
-  Sun,
-  Users,
-} from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { AlertCircle } from 'lucide-react';
 import { AddSweeperModal } from './components/AddSweeperModal';
 import { HousekeepingForm } from './components/HousekeepingForm';
 import { RecordDetailModal } from './components/RecordDetailModal';
@@ -22,7 +16,6 @@ import {
   submitRecordToSheet,
 } from './services/sheetsApi';
 import type { AddRecordPayload, HousekeepingRecord, SyncMode } from './types';
-import { getTodayIso } from './utils/date';
 
 export function App() {
   const [records, setRecords] = useState<HousekeepingRecord[]>([]);
@@ -85,25 +78,6 @@ export function App() {
     return res.record;
   };
 
-  const kpis = useMemo(() => {
-    const todayIso = getTodayIso();
-    const todays = records.filter((r) => r.entryDateIso === todayIso);
-    const morningCount = todays.filter((r) =>
-      r.shiftTiming.toLowerCase().includes('morning')
-    ).length;
-    const eveningCount = todays.filter((r) =>
-      r.shiftTiming.toLowerCase().includes('evening')
-    ).length;
-
-    return {
-      total: records.length,
-      todayTotal: todays.length,
-      morningCount,
-      eveningCount,
-      sweeperCount: sweepers.length,
-    };
-  }, [records, sweepers]);
-
   return (
     <div className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f]">
       {/* Top macOS Translucent Navbar */}
@@ -162,80 +136,6 @@ export function App() {
             </button>
           </div>
         )}
-
-        {/* Centered Compact Scorecard Stats (Obsidian + Corner Gradient Arc) */}
-        <section
-          aria-label="Housekeeping Summary"
-          className="mx-auto max-w-[500px]"
-        >
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {/* Total Records */}
-            <div className="relative overflow-hidden rounded-[15px] bg-[#16181d] px-2.5 py-2.5 shadow-[0_6px_16px_rgba(0,0,0,0.08)] ring-1 ring-black/10">
-              <div className="pointer-events-none absolute -left-4 -top-4 h-12 w-12 rounded-full bg-gradient-to-br from-[#ff5540] to-[#e91e63] shadow-[0_0_0_1px_rgba(0,0,0,0.2)]" />
-              <div className="relative z-10 flex items-start justify-between gap-1.5">
-                <ClipboardList className="h-3.5 w-3.5 text-white" strokeWidth={2} />
-                <div className="text-right">
-                  <p className="tabular-nums text-[17px] font-semibold leading-none tracking-tight text-white">
-                    {kpis.total}
-                  </p>
-                  <p className="mt-1 text-[10px] font-medium text-white/65">
-                    Total
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Today's Entries */}
-            <div className="relative overflow-hidden rounded-[15px] bg-[#16181d] px-2.5 py-2.5 shadow-[0_6px_16px_rgba(0,0,0,0.08)] ring-1 ring-black/10">
-              <div className="pointer-events-none absolute -left-4 -top-4 h-12 w-12 rounded-full bg-gradient-to-br from-[#34d399] to-[#059669] shadow-[0_0_0_1px_rgba(0,0,0,0.2)]" />
-              <div className="relative z-10 flex items-start justify-between gap-1.5">
-                <CalendarCheck className="h-3.5 w-3.5 text-white" strokeWidth={2} />
-                <div className="text-right">
-                  <p className="tabular-nums text-[17px] font-semibold leading-none tracking-tight text-white">
-                    {kpis.todayTotal}
-                  </p>
-                  <p className="mt-1 text-[10px] font-medium text-white/65">
-                    Today
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Today's Shifts */}
-            <div className="relative overflow-hidden rounded-[15px] bg-[#16181d] px-2.5 py-2.5 shadow-[0_6px_16px_rgba(0,0,0,0.08)] ring-1 ring-black/10">
-              <div className="pointer-events-none absolute -left-4 -top-4 h-12 w-12 rounded-full bg-gradient-to-br from-[#ffb340] to-[#ff6b00] shadow-[0_0_0_1px_rgba(0,0,0,0.2)]" />
-              <div className="relative z-10 flex items-start justify-between gap-1.5">
-                <Sun className="h-3.5 w-3.5 text-white" strokeWidth={2} />
-                <div className="text-right">
-                  <p className="tabular-nums text-[17px] font-semibold leading-none tracking-tight text-white">
-                    {kpis.morningCount}
-                    <span className="mx-0.5 text-[11px] font-normal text-white/45">/</span>
-                    {kpis.eveningCount}
-                  </p>
-                  <p className="mt-1 text-[10px] font-medium text-white/65">
-                    AM / PM
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Active Sweepers */}
-            <div className="relative overflow-hidden rounded-[15px] bg-[#16181d] px-2.5 py-2.5 shadow-[0_6px_16px_rgba(0,0,0,0.08)] ring-1 ring-black/10">
-              <div className="pointer-events-none absolute -left-4 -top-4 h-12 w-12 rounded-full bg-gradient-to-br from-[#38bdf8] to-[#0071e3] shadow-[0_0_0_1px_rgba(0,0,0,0.2)]" />
-              <div className="relative z-10 flex items-start justify-between gap-1.5">
-                <Users className="h-3.5 w-3.5 text-white" strokeWidth={2} />
-                <div className="text-right">
-                  <p className="tabular-nums text-[17px] font-semibold leading-none tracking-tight text-white">
-                    {kpis.sweeperCount}
-                  </p>
-                  <p className="mt-1 text-[10px] font-medium text-white/65">
-                    Sweepers
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {/* Dynamic WebForm */}
         <HousekeepingForm
