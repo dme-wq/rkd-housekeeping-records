@@ -4,6 +4,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
   Download,
   ExternalLink,
   Eye,
@@ -227,8 +228,100 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
   const last7Iso = getOffsetIso(-6);
   const monthStartIso = getStartOfMonthIso();
 
+  const tableStats = useMemo(() => {
+    let morning = 0;
+    let evening = 0;
+    let withAttachments = 0;
+
+    for (const r of filteredRecords) {
+      const shiftLower = r.shiftTiming.toLowerCase();
+      if (shiftLower.includes('morning')) morning += 1;
+      else if (shiftLower.includes('evening')) evening += 1;
+      if (r.attachments.length > 0) withAttachments += 1;
+    }
+
+    return {
+      showing: filteredRecords.length,
+      total: records.length,
+      morning,
+      evening,
+      withAttachments,
+    };
+  }, [filteredRecords, records.length]);
+
   return (
-    <section className="rounded-[20px] border border-black/[0.06] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_rgba(0,0,0,0.04)]">
+    <div className="space-y-3">
+      {/* Compact Centered Mini Scorecard Directly Above DataTable */}
+      <div className="mx-auto max-w-2xl">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5">
+          <div className="relative overflow-hidden rounded-[14px] bg-[#16181d] px-3 py-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.07)] ring-1 ring-black/10">
+            <div className="pointer-events-none absolute -left-4 -top-4 h-12 w-12 rounded-full bg-gradient-to-br from-[#ff5540] to-[#e91e63]" />
+            <div className="relative z-10 flex items-center justify-between gap-2">
+              <ClipboardList className="h-3.5 w-3.5 text-white" strokeWidth={2} />
+              <div className="text-right">
+                <p className="tabular-nums text-[15px] font-semibold leading-none text-white">
+                  {tableStats.showing}
+                  {tableStats.showing !== tableStats.total && (
+                    <span className="ml-1 text-[10px] font-normal text-white/45">
+                      / {tableStats.total}
+                    </span>
+                  )}
+                </p>
+                <p className="mt-1 text-[10px] font-medium text-white/60">
+                  Records Entered
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative overflow-hidden rounded-[14px] bg-[#16181d] px-3 py-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.07)] ring-1 ring-black/10">
+            <div className="pointer-events-none absolute -left-4 -top-4 h-12 w-12 rounded-full bg-gradient-to-br from-[#ffb340] to-[#ff6b00]" />
+            <div className="relative z-10 flex items-center justify-between gap-2">
+              <Sun className="h-3.5 w-3.5 text-white" strokeWidth={2} />
+              <div className="text-right">
+                <p className="tabular-nums text-[15px] font-semibold leading-none text-white">
+                  {tableStats.morning}
+                </p>
+                <p className="mt-1 text-[10px] font-medium text-white/60">
+                  Morning Shift
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative overflow-hidden rounded-[14px] bg-[#16181d] px-3 py-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.07)] ring-1 ring-black/10">
+            <div className="pointer-events-none absolute -left-4 -top-4 h-12 w-12 rounded-full bg-gradient-to-br from-[#38bdf8] to-[#0071e3]" />
+            <div className="relative z-10 flex items-center justify-between gap-2">
+              <Moon className="h-3.5 w-3.5 text-white" strokeWidth={2} />
+              <div className="text-right">
+                <p className="tabular-nums text-[15px] font-semibold leading-none text-white">
+                  {tableStats.evening}
+                </p>
+                <p className="mt-1 text-[10px] font-medium text-white/60">
+                  Evening Shift
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative overflow-hidden rounded-[14px] bg-[#16181d] px-3 py-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.07)] ring-1 ring-black/10">
+            <div className="pointer-events-none absolute -left-4 -top-4 h-12 w-12 rounded-full bg-gradient-to-br from-[#34d399] to-[#059669]" />
+            <div className="relative z-10 flex items-center justify-between gap-2">
+              <Paperclip className="h-3.5 w-3.5 text-white" strokeWidth={2} />
+              <div className="text-right">
+                <p className="tabular-nums text-[15px] font-semibold leading-none text-white">
+                  {tableStats.withAttachments}
+                </p>
+                <p className="mt-1 text-[10px] font-medium text-white/60">
+                  With Files
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section className="rounded-[20px] border border-black/[0.06] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_rgba(0,0,0,0.04)]">
       {/* Table Top Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/[0.06] px-5 py-4 sm:px-7">
         <div className="flex flex-wrap items-center gap-3">
@@ -840,6 +933,7 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
           </button>
         </div>
       </div>
-    </section>
+      </section>
+    </div>
   );
 };
