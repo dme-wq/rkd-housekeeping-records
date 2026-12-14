@@ -217,14 +217,9 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
     <section className="rounded-[20px] border border-black/[0.06] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_rgba(0,0,0,0.04)]">
       {/* Form Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] px-5 py-4 sm:px-7">
-        <div>
-          <h2 className="text-[16px] font-semibold tracking-[-0.02em] text-[#1d1d1f] sm:text-[17px]">
-            New Housekeeping Entry
-          </h2>
-          <p className="mt-0.5 text-xs text-[#6e6e73]">
-            Timestamp &amp; Unique ID are generated automatically on submission
-          </p>
-        </div>
+        <h2 className="text-[16px] font-semibold tracking-[-0.02em] text-[#1d1d1f] sm:text-[17px]">
+          New Housekeeping Entry
+        </h2>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6 p-5 sm:p-7">
