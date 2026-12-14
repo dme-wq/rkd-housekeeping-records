@@ -8,7 +8,9 @@ import {
   Download,
   ExternalLink,
   Eye,
+  FileText,
   Filter,
+  Loader2,
   Moon,
   Paperclip,
   RefreshCw,
@@ -18,7 +20,9 @@ import {
 } from 'lucide-react';
 import type { FilterState, HousekeepingRecord, SyncMode } from '../types';
 import {
+  formatDdMmmYyyy,
   formatTimeAgo,
+  formatTimestamp,
   getOffsetIso,
   getStartOfMonthIso,
   getTodayIso,
@@ -76,6 +80,7 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
 
   const uniqueTasks = useMemo(() => {
     const set = new Set<string>();
@@ -222,6 +227,142 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
     link.download = `rkd-housekeeping-records-${getTodayIso()}.csv`;
     link.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleExportPdf = async () => {
+    if (sortedRecords.length === 0 || exportingPdf) return;
+    setExportingPdf(true);
+    try {
+      const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+        import('jspdf'),
+        import('jspdf-autotable'),
+      ]);
+
+      const doc = new jsPDF({
+        orientation: 'landscape',
+        unit: 'mm',
+        format: 'a4',
+      });
+
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+
+      // Header Banner
+      doc.setFillColor(22, 24, 29);
+      doc.rect(0, 0, pageWidth, 20, 'F');
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      doc.text('RKD Group — HouseKeeping Records', 12, 10);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(200, 204, 212);
+      doc.text('Daily Cleaning Log Report', 12, 15.5);
+
+      doc.text(`Generated: ${formatTimestamp(new Date())}`, pageWidth - 12, 12.5, {
+        align: 'right',
+      });
+
+      // Summary & Active Filters strip
+      const activeParts: string[] = [];
+      if (filters.dateFrom || filters.dateTo) {
+        const fromStr = filters.dateFrom ? formatDdMmmYyyy(filters.dateFrom) : 'Start';
+        const toStr = filters.dateTo ? formatDdMmmYyyy(filters.dateTo) : 'Today';
+        activeParts.push(`Date: ${fromStr} to ${toStr}`);
+      }
+      if (filters.sweeper) activeParts.push(`Sweeper: ${filters.sweeper}`);
+      if (filters.shift) activeParts.push(`Shift: ${filters.shift}`);
+      if (filters.areaTask) activeParts.push(`Task: ${filters.areaTask}`);
+      if (filters.search.trim()) activeParts.push(`Search: "${filters.search.trim()}"`);
+
+      doc.setTextColor(40, 44, 52);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      const summaryLine = `Records: ${tableStats.showing}   |   Morning: ${tableStats.morning}   |   Evening: ${tableStats.evening}   |   With Files: ${tableStats.withAttachments}`;
+      doc.text(summaryLine, 12, 27);
+
+      if (activeParts.length > 0) {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(100, 105, 115);
+        doc.text(`Filters: ${activeParts.join('  •  ')}`, 12, 32);
+      }
+
+      const tableRows = sortedRecords.map((r) => [
+        r.uniqueId || '—',
+        r.timestamp || '—',
+        r.entryDate || '—',
+        r.shiftTiming || '—',
+        r.sweeperName || '—',
+        r.areaTask || '—',
+        r.notes || '—',
+        r.attachments.length > 0
+          ? r.attachments.map((a) => a.url).join('\n')
+          : '—',
+      ]);
+
+      autoTable(doc, {
+        startY: activeParts.length > 0 ? 35 : 31,
+        head: [
+          [
+            'Unique ID',
+            'Timestamp',
+            'Entry Date',
+            'Shift / Timing',
+            'Sweeper Name',
+            'Area / Dept / Cleaning Task',
+            'Notes / Remarks',
+            'Photo & PDF Link',
+          ],
+        ],
+        body: tableRows,
+        margin: { left: 12, right: 12, bottom: 14 },
+        styles: {
+          font: 'helvetica',
+          fontSize: 7.8,
+          cellPadding: 2.5,
+          textColor: [29, 29, 31],
+          lineColor: [229, 229, 234],
+          lineWidth: 0.2,
+          overflow: 'linebreak',
+        },
+        headStyles: {
+          fillColor: [245, 245, 247],
+          textColor: [29, 29, 31],
+          fontStyle: 'bold',
+          fontSize: 8,
+        },
+        alternateRowStyles: {
+          fillColor: [250, 250, 252],
+        },
+        columnStyles: {
+          0: { cellWidth: 28, fontStyle: 'bold' },
+          1: { cellWidth: 32 },
+          2: { cellWidth: 22 },
+          3: { cellWidth: 24 },
+          4: { cellWidth: 28 },
+          5: { cellWidth: 42 },
+          6: { cellWidth: 52 },
+          7: { cellWidth: 45, textColor: [0, 113, 227] },
+        },
+        didDrawPage: (data) => {
+          doc.setFontSize(8);
+          doc.setTextColor(134, 134, 139);
+          doc.text(
+            `RKD Group • HouseKeeping Records   |   Page ${data.pageNumber}`,
+            pageWidth / 2,
+            pageHeight - 6,
+            { align: 'center' }
+          );
+        },
+      });
+
+      doc.save(`rkd-housekeeping-records-${getTodayIso()}.pdf`);
+    } finally {
+      setExportingPdf(false);
+    }
   };
 
   const todayIso = getTodayIso();
@@ -379,6 +520,20 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
           >
             <Download className="h-3.5 w-3.5" />
             CSV
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleExportPdf()}
+            disabled={sortedRecords.length === 0 || exportingPdf}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-black/10 bg-[#16181d] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#2c2f36] disabled:opacity-50"
+          >
+            {exportingPdf ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <FileText className="h-3.5 w-3.5" />
+            )}
+            PDF
           </button>
         </div>
       </div>
