@@ -336,9 +336,7 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
               </span>
             </div>
             <p className="mt-0.5 text-xs text-[#6e6e73]">
-              {mode === 'live'
-                ? 'Synced with Google Sheet "Records" tab'
-                : 'Previewing local demo records — connect Google Sheet for live sync'}
+              {mode === 'live' ? 'Synced live' : 'Ready'}
               {lastSyncedAt && ` • Updated ${formatTimeAgo(lastSyncedAt)}`}
             </p>
           </div>

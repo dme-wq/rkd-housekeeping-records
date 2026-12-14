@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertCircle } from 'lucide-react';
 import { AddSweeperModal } from './components/AddSweeperModal';
 import { HousekeepingForm } from './components/HousekeepingForm';
 import { InstallAppButton } from './components/InstallAppButton';
 import { RecordDetailModal } from './components/RecordDetailModal';
 import { RecordsDataTable } from './components/RecordsDataTable';
-import { SetupModal } from './components/SetupModal';
 import {
   DEFAULT_SWEEPERS,
   GITHUB_REPO_URL,
@@ -21,7 +19,7 @@ import type { AddRecordPayload, HousekeepingRecord, SyncMode } from './types';
 export function App() {
   const [records, setRecords] = useState<HousekeepingRecord[]>([]);
   const [sweepers, setSweepers] = useState<string[]>(DEFAULT_SWEEPERS);
-  const [mode, setMode] = useState<SyncMode>('demo');
+  const [mode, setMode] = useState<SyncMode>('live');
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState('');
@@ -30,7 +28,6 @@ export function App() {
 
   const [showAddSweeper, setShowAddSweeper] = useState(false);
   const [selectedSweeper, setSelectedSweeper] = useState<string>('');
-  const [showSetup, setShowSetup] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState<HousekeepingRecord | null>(null);
 
   const loadSnapshot = useCallback(async () => {
@@ -108,25 +105,6 @@ export function App() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-5xl space-y-5 px-3.5 py-5 sm:space-y-6 sm:px-6 sm:py-7">
-        {/* Demo Mode / Error Notices */}
-        {mode === 'demo' && (
-          <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/60 bg-amber-50/90 px-4 py-2.5 text-xs text-amber-900">
-            <div className="flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
-              <span>
-                <strong>Local Preview Mode:</strong> Connect Google Apps Script to sync live.
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowSetup(true)}
-              className="rounded-lg bg-amber-600 px-3 py-1 text-xs font-medium text-white transition hover:bg-amber-700"
-            >
-              Connect
-            </button>
-          </div>
-        )}
-
         {syncError && (
           <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
             <span>{syncError}</span>
@@ -184,12 +162,6 @@ export function App() {
         existingSweepers={sweepers}
         onClose={() => setShowAddSweeper(false)}
         onAdd={handleAddSweeper}
-      />
-
-      <SetupModal
-        open={showSetup}
-        onClose={() => setShowSetup(false)}
-        onConnected={() => loadSnapshot()}
       />
 
       <RecordDetailModal
