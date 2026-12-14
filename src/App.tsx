@@ -3,11 +3,6 @@ import {
   AlertCircle,
   CalendarCheck,
   ClipboardList,
-  ExternalLink,
-  FolderOpen,
-  Settings2,
-  Sheet,
-  Sparkles,
   Sun,
   Users,
 } from 'lucide-react';
@@ -18,9 +13,8 @@ import { RecordsDataTable } from './components/RecordsDataTable';
 import { SetupModal } from './components/SetupModal';
 import {
   DEFAULT_SWEEPERS,
-  DRIVE_FOLDER_URL,
   GITHUB_REPO_URL,
-  SHEET_URL,
+  RKD_LOGO_URL,
 } from './config';
 import {
   addSweeperToSheet,
@@ -114,10 +108,14 @@ export function App() {
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-50 to-indigo-50/30">
       {/* Top Navbar */}
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-3.5 py-3 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-600/30 sm:h-10 sm:w-10">
-              <Sparkles className="h-4 w-4 sm:h-5 sm:w-5" />
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3.5 py-2.5 sm:px-6 sm:py-3 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-2xs ring-1 ring-slate-200/80 sm:h-11 sm:w-13">
+              <img
+                src={RKD_LOGO_URL}
+                alt="RKD Logo"
+                className="h-full w-full object-contain"
+              />
             </div>
             <div className="min-w-0">
               <h1 className="truncate text-sm font-extrabold tracking-tight text-slate-900 sm:text-lg">
@@ -127,50 +125,6 @@ export function App() {
                 Daily Cleaning Log &bull; Google Sheets &amp; Drive
               </p>
             </div>
-          </div>
-
-          <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <a
-                href={SHEET_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 sm:px-3 sm:py-2"
-              >
-                <Sheet className="h-3.5 w-3.5" />
-                <span>Sheet</span>
-                <ExternalLink className="h-3 w-3" />
-              </a>
-
-              <a
-                href={DRIVE_FOLDER_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50/80 px-2.5 py-1.5 text-xs font-semibold text-sky-700 transition hover:bg-sky-100 sm:px-3 sm:py-2"
-              >
-                <FolderOpen className="h-3.5 w-3.5" />
-                <span>Drive</span>
-                <ExternalLink className="h-3 w-3" />
-              </a>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowSetup(true)}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition sm:gap-2 sm:px-3 sm:py-2 ${
-                mode === 'live'
-                  ? 'border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50'
-                  : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
-              }`}
-            >
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  mode === 'live' ? 'bg-emerald-500' : 'bg-amber-500'
-                }`}
-              />
-              <span>{mode === 'live' ? 'Connected' : 'Connect'}</span>
-              <Settings2 className="h-3.5 w-3.5 opacity-75" />
-            </button>
           </div>
         </div>
       </header>

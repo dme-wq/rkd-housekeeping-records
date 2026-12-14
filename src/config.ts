@@ -6,6 +6,9 @@ export const DRIVE_FOLDER_URL =
 
 export const GITHUB_REPO_URL = 'https://github.com/dme-wq/rkd-housekeeping-records';
 
+export const RKD_LOGO_URL =
+  'https://static.wixstatic.com/media/68b92a_d71e34133826499983234774dea1945b~mv2.png/v1/fill/w_186,h_156,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/RKD-Logo.png';
+
 export const DEFAULT_GAS_WEBAPP_URL =
   'https://script.google.com/macros/s/AKfycbyEwsBdZkFh8uxbPYr1d59q-YGWsPx1BtKsSiGUUanGECuIJtgpHxBjxKTRM-AULLIWZA/exec';
 
