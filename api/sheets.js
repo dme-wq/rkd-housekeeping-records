@@ -13,8 +13,15 @@ async function readRawBody(req) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
+const DEFAULT_GAS_WEBAPP_URL =
+  'https://script.google.com/macros/s/AKfycbyEwsBdZkFh8uxbPYr1d59q-YGWsPx1BtKsSiGUUanGECuIJtgpHxBjxKTRM-AULLIWZA/exec';
+
 export default async function handler(req, res) {
-  const gasUrl = (process.env.GAS_WEBAPP_URL || process.env.VITE_GAS_WEBAPP_URL || '').trim();
+  const gasUrl = (
+    process.env.GAS_WEBAPP_URL ||
+    process.env.VITE_GAS_WEBAPP_URL ||
+    DEFAULT_GAS_WEBAPP_URL
+  ).trim();
 
   if (!gasUrl) {
     return res.status(200).json({

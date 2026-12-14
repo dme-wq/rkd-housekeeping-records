@@ -229,7 +229,7 @@ export const SetupModal: React.FC<SetupModalProps> = ({ open, onClose, onConnect
                 type="button"
                 onClick={() => {
                   setUrl('');
-                  setGasWebAppUrl('');
+                  setGasWebAppUrl('__DEMO__');
                   setStatus({ type: 'ok', msg: 'Switched to Local Demo Mode.' });
                   onConnected();
                 }}

@@ -6,6 +6,9 @@ export const DRIVE_FOLDER_URL =
 
 export const GITHUB_REPO_URL = 'https://github.com/dme-wq/rkd-housekeeping-records';
 
+export const DEFAULT_GAS_WEBAPP_URL =
+  'https://script.google.com/macros/s/AKfycbyEwsBdZkFh8uxbPYr1d59q-YGWsPx1BtKsSiGUUanGECuIJtgpHxBjxKTRM-AULLIWZA/exec';
+
 export const DEFAULT_SWEEPERS = ['Ramesh', 'Kela', 'Bali', 'Kanwar Bhan Ji'];
 
 export const DEFAULT_TASK_SUGGESTIONS = [
@@ -23,14 +26,17 @@ const STORAGE_SWEEPER_TASKS_KEY = 'rkd_hk_sweeper_tasks_v1';
 
 export function getGasWebAppUrl(): string {
   const fromLocal = localStorage.getItem(STORAGE_GAS_URL_KEY);
+  if (fromLocal === '__DEMO__') return '';
   if (fromLocal && fromLocal.trim()) return fromLocal.trim();
   const fromEnv = (import.meta.env.VITE_GAS_WEBAPP_URL as string | undefined) || '';
-  return fromEnv.trim();
+  return fromEnv.trim() || DEFAULT_GAS_WEBAPP_URL;
 }
 
 export function setGasWebAppUrl(url: string): void {
   const trimmed = url.trim();
-  if (trimmed) {
+  if (trimmed === '__DEMO__') {
+    localStorage.setItem(STORAGE_GAS_URL_KEY, '__DEMO__');
+  } else if (trimmed) {
     localStorage.setItem(STORAGE_GAS_URL_KEY, trimmed);
   } else {
     localStorage.removeItem(STORAGE_GAS_URL_KEY);
