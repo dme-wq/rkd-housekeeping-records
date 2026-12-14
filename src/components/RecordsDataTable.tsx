@@ -36,8 +36,6 @@ interface RecordsDataTableProps {
   syncing: boolean;
   mode: SyncMode;
   lastSyncedAt: Date | null;
-  autoRefresh: boolean;
-  onToggleAutoRefresh: () => void;
   onRefresh: () => void;
   onSelectRecord: (record: HousekeepingRecord) => void;
 }
@@ -62,8 +60,6 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
   syncing,
   mode,
   lastSyncedAt,
-  autoRefresh,
-  onToggleAutoRefresh,
   onRefresh,
   onSelectRecord,
 }) => {
@@ -480,24 +476,6 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={onToggleAutoRefresh}
-            className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
-              autoRefresh
-                ? 'border-emerald-500/25 bg-emerald-50/80 text-emerald-700'
-                : 'border-black/10 bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f]'
-            }`}
-            title="Auto-refresh every 15 seconds"
-          >
-            <span
-              className={`h-2 w-2 rounded-full ${
-                autoRefresh ? 'animate-pulse bg-emerald-500' : 'bg-[#aeaeb2]'
-              }`}
-            />
-            Real-Time {autoRefresh ? 'ON' : 'OFF'}
-          </button>
-
           <button
             type="button"
             onClick={onRefresh}

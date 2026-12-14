@@ -24,7 +24,6 @@ export function App() {
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState('');
   const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
-  const [autoRefresh, setAutoRefresh] = useState(true);
 
   const [showAddSweeper, setShowAddSweeper] = useState(false);
   const [selectedSweeper, setSelectedSweeper] = useState<string>('');
@@ -56,12 +55,11 @@ export function App() {
 
   // Real-time auto-polling every 15 seconds
   useEffect(() => {
-    if (!autoRefresh) return;
     const timer = setInterval(() => {
       void loadSnapshot();
     }, 15000);
     return () => clearInterval(timer);
-  }, [autoRefresh, loadSnapshot]);
+  }, [loadSnapshot]);
 
   const handleAddSweeper = async (name: string) => {
     const res = await addSweeperToSheet(name);
@@ -136,8 +134,6 @@ export function App() {
           syncing={syncing}
           mode={mode}
           lastSyncedAt={lastSyncedAt}
-          autoRefresh={autoRefresh}
-          onToggleAutoRefresh={() => setAutoRefresh((v) => !v)}
           onRefresh={() => void loadSnapshot()}
           onSelectRecord={(rec) => setSelectedRecord(rec)}
         />
