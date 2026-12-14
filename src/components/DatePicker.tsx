@@ -122,7 +122,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           )}
         </span>
 
-        {allowClear && value ? (
+        {allowClear && value && (
           <span
             role="button"
             tabIndex={0}
@@ -143,12 +143,6 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           >
             <X className="h-3.5 w-3.5" />
           </span>
-        ) : (
-          !compact && (
-            <span className="shrink-0 text-[11px] font-medium text-[#86868b]">
-              dd-MMM-yyyy
-            </span>
-          )
         )}
       </button>
 
