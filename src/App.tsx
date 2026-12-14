@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { AddSweeperModal } from './components/AddSweeperModal';
 import { HousekeepingForm } from './components/HousekeepingForm';
+import { InstallAppButton } from './components/InstallAppButton';
 import { RecordDetailModal } from './components/RecordDetailModal';
 import { RecordsDataTable } from './components/RecordsDataTable';
 import { SetupModal } from './components/SetupModal';
@@ -100,6 +101,8 @@ export function App() {
               </p>
             </div>
           </div>
+
+          <InstallAppButton />
         </div>
       </header>
 
