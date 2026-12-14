@@ -52,15 +52,15 @@ const AddSweeperDialogBody: React.FC<Omit<AddSweeperModalProps, 'open'>> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+      <div className="w-full max-w-md rounded-[20px] border border-black/[0.06] bg-white p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e8f2ff] text-[#0071e3]">
               <UserPlus className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900">Add New Sweeper</h3>
-              <p className="text-xs text-slate-500">
+              <h3 className="text-base font-semibold text-[#1d1d1f]">Add New Sweeper</h3>
+              <p className="text-xs text-[#6e6e73]">
                 Appends directly to Column A of the &ldquo;Sweeper Name&rdquo; tab
               </p>
             </div>
@@ -92,7 +92,7 @@ const AddSweeperDialogBody: React.FC<Omit<AddSweeperModalProps, 'open'>> = ({
                 if (error) setError('');
               }}
               placeholder="e.g., Suresh Kumar"
-              className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-base text-slate-900 transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
+              className="min-h-[44px] w-full rounded-xl border border-black/10 bg-[#f5f5f7]/60 px-3.5 py-2.5 text-base text-[#1d1d1f] transition placeholder:text-[#86868b] focus:border-[#0071e3] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0071e3]/15 sm:text-sm"
             />
             {error && <p className="mt-1.5 text-xs font-medium text-rose-600">{error}</p>}
           </div>
@@ -102,14 +102,14 @@ const AddSweeperDialogBody: React.FC<Omit<AddSweeperModalProps, 'open'>> = ({
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+              className="rounded-xl border border-black/10 bg-[#f5f5f7] px-4 py-2 text-xs font-medium text-[#1d1d1f] transition hover:bg-[#e8e8ed]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-600/25 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0071e3] px-4 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-[#0077ed] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving ? (
                 <>

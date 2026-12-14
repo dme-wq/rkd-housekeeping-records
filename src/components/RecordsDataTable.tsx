@@ -228,21 +228,21 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
   const monthStartIso = getStartOfMonthIso();
 
   return (
-    <section className="rounded-2xl border border-slate-200/90 bg-white shadow-sm shadow-slate-900/5">
+    <section className="rounded-[20px] border border-black/[0.06] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_rgba(0,0,0,0.04)]">
       {/* Table Top Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-7">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/[0.06] px-5 py-4 sm:px-7">
         <div className="flex flex-wrap items-center gap-3">
           <div>
             <div className="flex items-center gap-2.5">
-              <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+              <h2 className="text-[16px] font-semibold tracking-[-0.02em] text-[#1d1d1f] sm:text-[17px]">
                 Live Housekeeping Records
               </h2>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
+              <span className="tabular-nums rounded-full bg-[#f5f5f7] px-2.5 py-0.5 text-xs font-semibold text-[#1d1d1f] ring-1 ring-black/[0.06]">
                 {filteredRecords.length}
                 {filteredRecords.length !== records.length ? ` / ${records.length}` : ''}
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-[#6e6e73]">
               {mode === 'live'
                 ? 'Synced with Google Sheet "Records" tab'
                 : 'Previewing local demo records — connect Google Sheet for live sync'}
@@ -255,16 +255,16 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
           <button
             type="button"
             onClick={onToggleAutoRefresh}
-            className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
               autoRefresh
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                ? 'border-emerald-500/25 bg-emerald-50/80 text-emerald-700'
+                : 'border-black/10 bg-[#f5f5f7] text-[#6e6e73] hover:text-[#1d1d1f]'
             }`}
             title="Auto-refresh every 15 seconds"
           >
             <span
               className={`h-2 w-2 rounded-full ${
-                autoRefresh ? 'animate-pulse bg-emerald-500' : 'bg-slate-300'
+                autoRefresh ? 'animate-pulse bg-emerald-500' : 'bg-[#aeaeb2]'
               }`}
             />
             Real-Time {autoRefresh ? 'ON' : 'OFF'}
@@ -274,9 +274,9 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
             type="button"
             onClick={onRefresh}
             disabled={syncing}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-black/10 bg-[#f5f5f7] px-3 py-1.5 text-xs font-medium text-[#1d1d1f] transition hover:bg-[#e8e8ed] disabled:opacity-60"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin text-indigo-600' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin text-[#0071e3]' : ''}`} />
             Sync
           </button>
 
@@ -284,7 +284,7 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
             type="button"
             onClick={handleExportCsv}
             disabled={sortedRecords.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-black/10 bg-[#f5f5f7] px-3 py-1.5 text-xs font-medium text-[#1d1d1f] transition hover:bg-[#e8e8ed] disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5" />
             CSV
@@ -293,13 +293,13 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
       </div>
 
       {/* Filters Toolbar */}
-      <div className="space-y-3 border-b border-slate-100 bg-slate-50/60 px-5 py-4 sm:px-7">
+      <div className="space-y-3 border-b border-black/[0.06] bg-[#f5f5f7]/60 px-5 py-4 sm:px-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-            <Filter className="h-3.5 w-3.5 text-indigo-500" />
+          <div className="flex items-center gap-2 text-xs font-medium text-[#6e6e73]">
+            <Filter className="h-3.5 w-3.5 text-[#0071e3]" />
             <span>Filter Records</span>
             {activeFilterCount > 0 && (
-              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-bold text-indigo-700">
+              <span className="rounded-full bg-[#e8f2ff] px-2 py-0.5 text-[11px] font-semibold text-[#0071e3]">
                 {activeFilterCount} active
               </span>
             )}
@@ -313,10 +313,10 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
                 setFilters((f) => ({ ...f, dateFrom: todayIso, dateTo: todayIso }));
                 setPage(1);
               }}
-              className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+              className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
                 filters.dateFrom === todayIso && filters.dateTo === todayIso
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-indigo-50 hover:text-indigo-700'
+                  ? 'bg-[#0071e3] text-white'
+                  : 'bg-white text-[#1d1d1f] ring-1 ring-black/[0.08] hover:bg-[#e8f2ff] hover:text-[#0071e3]'
               }`}
             >
               Today
@@ -327,10 +327,10 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
                 setFilters((f) => ({ ...f, dateFrom: last7Iso, dateTo: todayIso }));
                 setPage(1);
               }}
-              className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+              className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
                 filters.dateFrom === last7Iso && filters.dateTo === todayIso
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-indigo-50 hover:text-indigo-700'
+                  ? 'bg-[#0071e3] text-white'
+                  : 'bg-white text-[#1d1d1f] ring-1 ring-black/[0.08] hover:bg-[#e8f2ff] hover:text-[#0071e3]'
               }`}
             >
               Last 7 Days
@@ -341,10 +341,10 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
                 setFilters((f) => ({ ...f, dateFrom: monthStartIso, dateTo: todayIso }));
                 setPage(1);
               }}
-              className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+              className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
                 filters.dateFrom === monthStartIso && filters.dateTo === todayIso
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-indigo-50 hover:text-indigo-700'
+                  ? 'bg-[#0071e3] text-white'
+                  : 'bg-white text-[#1d1d1f] ring-1 ring-black/[0.08] hover:bg-[#e8f2ff] hover:text-[#0071e3]'
               }`}
             >
               This Month
@@ -354,7 +354,7 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-100"
+                className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-100"
               >
                 <RotateCcw className="h-3 w-3" />
                 Clear
@@ -380,10 +380,10 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
             <button
               type="button"
               onClick={() => setMobileFiltersOpen((v) => !v)}
-              className={`inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+              className={`inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition ${
                 mobileFiltersOpen || activeFilterCount > 0
-                  ? 'border-indigo-300 bg-indigo-50 text-indigo-700'
-                  : 'border-slate-200 bg-white text-slate-700'
+                  ? 'border-[#0071e3]/30 bg-[#e8f2ff] text-[#0071e3]'
+                  : 'border-black/10 bg-white text-[#1d1d1f]'
               }`}
             >
               <Filter className="h-3.5 w-3.5" />
@@ -545,14 +545,14 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1d1d1f] text-xs font-semibold text-white">
                     {getInitials(record.sweeperName || '?')}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-slate-900">
+                    <p className="truncate text-sm font-semibold text-[#1d1d1f]">
                       {record.sweeperName}
                     </p>
-                    <p className="truncate text-xs font-medium text-indigo-700">
+                    <p className="truncate text-xs font-medium text-[#0071e3]">
                       {record.areaTask}
                     </p>
                   </div>
@@ -684,7 +684,7 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
                   <tr
                     key={`${record.uniqueId}-${record.rowNumber || record.timestamp}`}
                     onClick={() => onSelectRecord(record)}
-                    className="cursor-pointer transition-colors hover:bg-indigo-50/35"
+                    className="cursor-pointer transition-colors hover:bg-[#f5f5f7]/80"
                   >
                     <td className="whitespace-nowrap px-4 py-3.5">
                       <span className="font-mono-id inline-flex rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-800 ring-1 ring-slate-200/80">
@@ -719,10 +719,10 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
 
                     <td className="whitespace-nowrap px-4 py-3.5">
                       <div className="flex items-center gap-2">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-bold text-indigo-700">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1d1d1f] text-[10px] font-semibold text-white">
                           {getInitials(record.sweeperName || '?')}
                         </span>
-                        <span className="font-semibold text-slate-800">
+                        <span className="font-medium text-[#1d1d1f]">
                           {record.sweeperName}
                         </span>
                       </div>
@@ -773,7 +773,7 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
                           e.stopPropagation();
                           onSelectRecord(record);
                         }}
-                        className="rounded-lg p-1.5 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600"
+                        className="rounded-lg p-1.5 text-[#86868b] transition hover:bg-[#e8f2ff] hover:text-[#0071e3]"
                         title="View Full Record"
                       >
                         <Eye className="h-4 w-4" />

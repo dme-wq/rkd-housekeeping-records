@@ -90,22 +90,22 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           }
           setOpen((o) => !o);
         }}
-        className={`group flex w-full items-center justify-between rounded-xl border bg-white text-left transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 ${
-          compact ? 'min-h-[42px] px-3 py-2 text-xs' : 'min-h-[46px] px-3.5 py-2.5 text-base sm:text-sm'
+        className={`group flex w-full items-center justify-between rounded-xl border bg-[#f5f5f7]/60 text-left transition-all duration-150 focus:outline-none focus:ring-4 focus:ring-[#0071e3]/15 ${
+          compact ? 'min-h-[42px] px-3 py-2 text-xs' : 'min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm'
         } ${
           open
-            ? 'border-indigo-500 ring-2 ring-indigo-500/20'
-            : 'border-slate-200 hover:border-slate-300'
+            ? 'border-[#0071e3] bg-white ring-4 ring-[#0071e3]/15'
+            : 'border-black/10 hover:border-black/20'
         }`}
       >
         <span className="flex items-center gap-2.5 truncate">
           <CalendarIcon
-            className={`${compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} shrink-0 text-indigo-500`}
+            className={`${compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} shrink-0 text-[#0071e3]`}
           />
           {value ? (
-            <span className="font-medium text-slate-800">{formatDdMmmYyyy(value)}</span>
+            <span className="tabular-nums font-medium text-[#1d1d1f]">{formatDdMmmYyyy(value)}</span>
           ) : (
-            <span className="text-slate-400">{placeholder}</span>
+            <span className="text-[#86868b]">{placeholder}</span>
           )}
         </span>
         {allowClear && value ? (
@@ -188,14 +188,14 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                     onChange(cell.iso);
                     setOpen(false);
                   }}
-                  className={`flex h-10 w-full items-center justify-center rounded-xl text-xs font-medium transition sm:h-8 sm:rounded-lg ${
+                  className={`tabular-nums flex h-10 w-full items-center justify-center rounded-xl text-xs font-medium transition sm:h-8 sm:rounded-lg ${
                     isSelected
-                      ? 'bg-indigo-600 font-semibold text-white shadow-sm shadow-indigo-600/30'
+                      ? 'bg-[#0071e3] font-semibold text-white shadow-sm'
                       : isToday
-                        ? 'bg-indigo-50 font-semibold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-100'
+                        ? 'bg-[#e8f2ff] font-semibold text-[#0071e3] ring-1 ring-[#0071e3]/25 hover:bg-[#d6e8ff]'
                         : cell.currentMonth
-                          ? 'text-slate-700 hover:bg-slate-100'
-                          : 'text-slate-300 hover:bg-slate-50'
+                          ? 'text-[#1d1d1f] hover:bg-[#f5f5f7]'
+                          : 'text-[#c7c7cc] hover:bg-[#f5f5f7]/60'
                   }`}
                 >
                   {cell.date.getDate()}

@@ -10,7 +10,6 @@ import {
   Paperclip,
   RotateCcw,
   Send,
-  Sparkles,
   Sun,
   Trash2,
   UploadCloud,
@@ -215,21 +214,17 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
   };
 
   return (
-    <section className="rounded-2xl border border-slate-200/90 bg-white shadow-sm shadow-slate-900/5">
+    <section className="rounded-[20px] border border-black/[0.06] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_rgba(0,0,0,0.04)]">
       {/* Form Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-7">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] px-5 py-4 sm:px-7">
         <div>
-          <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+          <h2 className="text-[16px] font-semibold tracking-[-0.02em] text-[#1d1d1f] sm:text-[17px]">
             New Housekeeping Entry
           </h2>
-          <p className="text-xs text-slate-500">
-            Timestamp &amp; sequential Unique ID are auto-generated on Google Sheet submission
+          <p className="mt-0.5 text-xs text-[#6e6e73]">
+            Timestamp &amp; Unique ID are generated automatically on submission
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200/70">
-          <Sparkles className="h-3.5 w-3.5" />
-          Dynamic Sheet Form
-        </span>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6 p-5 sm:p-7">
@@ -259,51 +254,43 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
             <DatePicker id="entry-date-picker" value={entryDate} onChange={setEntryDate} />
           </div>
 
-          {/* Shift / Timing Segmented Buttons */}
+          {/* Shift / Timing — macOS Segmented Control */}
           <div className="md:col-span-7">
-            <span className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <span className="mb-1.5 block text-xs font-medium text-[#6e6e73]">
               Shift / Timing <span className="text-rose-500">*</span>
             </span>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 rounded-[12px] bg-[#e8e8ed]/85 p-1">
               <button
                 type="button"
                 onClick={() => setShiftTiming('Morning Shift')}
-                className={`flex min-h-[46px] items-center justify-center gap-2 rounded-xl border px-2.5 py-2.5 text-xs font-semibold transition-all sm:gap-2.5 sm:px-4 sm:text-sm ${
+                className={`flex min-h-[40px] items-center justify-center gap-2 rounded-[9px] px-3 py-2 text-xs font-medium transition-all sm:text-[13px] ${
                   shiftTiming === 'Morning Shift'
-                    ? 'border-amber-400 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-900 shadow-sm ring-2 ring-amber-400/30'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                    ? 'bg-white font-semibold text-[#1d1d1f] shadow-[0_1px_3px_rgba(0,0,0,0.12)]'
+                    : 'text-[#6e6e73] hover:text-[#1d1d1f]'
                 }`}
               >
-                <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${
-                    shiftTiming === 'Morning Shift'
-                      ? 'bg-amber-500 text-white'
-                      : 'bg-slate-100 text-slate-500'
+                <Sun
+                  className={`h-3.5 w-3.5 ${
+                    shiftTiming === 'Morning Shift' ? 'text-amber-500' : 'text-[#86868b]'
                   }`}
-                >
-                  <Sun className="h-3.5 w-3.5" />
-                </span>
+                />
                 <span>Morning Shift</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setShiftTiming('Evening Shift')}
-                className={`flex min-h-[46px] items-center justify-center gap-2 rounded-xl border px-2.5 py-2.5 text-xs font-semibold transition-all sm:gap-2.5 sm:px-4 sm:text-sm ${
+                className={`flex min-h-[40px] items-center justify-center gap-2 rounded-[9px] px-3 py-2 text-xs font-medium transition-all sm:text-[13px] ${
                   shiftTiming === 'Evening Shift'
-                    ? 'border-indigo-500 bg-gradient-to-r from-indigo-50 to-violet-50 text-indigo-950 shadow-sm ring-2 ring-indigo-500/25'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                    ? 'bg-white font-semibold text-[#1d1d1f] shadow-[0_1px_3px_rgba(0,0,0,0.12)]'
+                    : 'text-[#6e6e73] hover:text-[#1d1d1f]'
                 }`}
               >
-                <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${
-                    shiftTiming === 'Evening Shift'
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-slate-100 text-slate-500'
+                <Moon
+                  className={`h-3.5 w-3.5 ${
+                    shiftTiming === 'Evening Shift' ? 'text-[#0071e3]' : 'text-[#86868b]'
                   }`}
-                >
-                  <Moon className="h-3.5 w-3.5" />
-                </span>
+                />
                 <span>Evening Shift</span>
               </button>
             </div>
@@ -314,7 +301,7 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
         <div>
           <label
             htmlFor="sweeper-select"
-            className="mb-1.5 block text-xs font-semibold text-slate-700"
+            className="mb-1.5 block text-xs font-medium text-[#6e6e73]"
           >
             Sweeper Name <span className="text-rose-500">*</span>
           </label>
@@ -324,7 +311,7 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
                 id="sweeper-select"
                 value={sweeperName}
                 onChange={(e) => onSweeperChange(e.target.value)}
-                className="min-h-[46px] w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 pr-10 text-base font-medium text-slate-800 transition hover:border-slate-300 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
+                className="min-h-[44px] w-full appearance-none rounded-xl border border-black/10 bg-[#f5f5f7]/60 px-3.5 py-2.5 pr-10 text-base font-medium text-[#1d1d1f] transition hover:border-black/20 focus:border-[#0071e3] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0071e3]/15 sm:text-sm"
               >
                 <option value="">-- Select Sweeper from Sheet --</option>
                 {sweepers.map((name) => (
@@ -333,13 +320,13 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86868b]" />
             </div>
 
             <button
               type="button"
               onClick={onOpenAddSweeper}
-              className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50/80 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-100 active:scale-[0.99]"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl border border-black/10 bg-[#f5f5f7] px-4 py-2.5 text-sm font-medium text-[#0071e3] transition hover:bg-[#e8f2ff] active:scale-[0.99]"
             >
               <UserPlus className="h-4 w-4" />
               Add Sweeper
@@ -352,11 +339,11 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor="area-task-input"
-              className="text-xs font-semibold text-slate-700"
+              className="text-xs font-medium text-[#6e6e73]"
             >
               Area / Department / Cleaning Task <span className="text-rose-500">*</span>
             </label>
-            <span className="text-xs font-semibold text-indigo-600">
+            <span className="text-xs font-medium text-[#0071e3]">
               {sweeperName ? `Suggestions for ${sweeperName}` : 'Smart Task Suggestions'}
             </span>
           </div>
@@ -373,12 +360,12 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
                 setShowDropdownSuggestions(true);
               }}
               placeholder="e.g., Floor Cleaning, Department Cleaning, Washroom Sanitization..."
-              className="min-h-[46px] w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base text-slate-900 transition placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
+              className="min-h-[44px] w-full rounded-xl border border-black/10 bg-[#f5f5f7]/60 px-3.5 py-2.5 text-base text-[#1d1d1f] transition placeholder:text-[#86868b] hover:border-black/20 focus:border-[#0071e3] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0071e3]/15 sm:text-sm"
             />
 
             {/* Typeahead Autocomplete Dropdown */}
             {showDropdownSuggestions && filteredAutocomplete.length > 0 && (
-              <div className="absolute left-0 right-0 z-30 mt-1.5 max-h-52 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-900/10">
+              <div className="absolute left-0 right-0 z-30 mt-1.5 max-h-52 overflow-y-auto rounded-2xl border border-black/10 bg-white/95 p-1.5 shadow-xl backdrop-blur-xl">
                 {filteredAutocomplete.map((suggestion) => (
                   <button
                     key={suggestion}
@@ -388,22 +375,21 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
                       setAreaTask(suggestion);
                       setShowDropdownSuggestions(false);
                     }}
-                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700"
+                    className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium text-[#1d1d1f] transition hover:bg-[#0071e3] hover:text-white"
                   >
                     <span>{suggestion}</span>
-                    <span className="text-[10px] font-semibold text-slate-400">Select</span>
+                    <span className="text-[10px] opacity-60">Select</span>
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          <p className="mt-2.5 text-xs text-slate-500">
-            Smart Suggestions (click to fill &mdash; new entries are automatically remembered per
-            sweeper):
+          <p className="mt-2.5 text-xs text-[#86868b]">
+            Smart Suggestions (click to fill &mdash; new entries are remembered per sweeper):
           </p>
 
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-2 flex flex-wrap gap-1.5">
             {smartSuggestions.slice(0, 10).map((chip) => {
               const active = areaTask.trim().toLowerCase() === chip.toLowerCase();
               return (
@@ -411,10 +397,10 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
                   key={chip}
                   type="button"
                   onClick={() => setAreaTask(chip)}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
+                  className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
                     active
-                      ? 'border-indigo-500 bg-indigo-600 text-white shadow-xs'
-                      : 'border-indigo-200/80 bg-indigo-50/70 text-indigo-700 hover:border-indigo-300 hover:bg-indigo-100'
+                      ? 'border-[#0071e3] bg-[#0071e3] text-white'
+                      : 'border-black/[0.06] bg-[#f5f5f7] text-[#1d1d1f] hover:bg-[#e8f2ff] hover:text-[#0071e3]'
                   }`}
                 >
                   {chip}
@@ -428,7 +414,7 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
         <div>
           <label
             htmlFor="notes-textarea"
-            className="mb-1.5 block text-xs font-semibold text-slate-700"
+            className="mb-1.5 block text-xs font-medium text-[#6e6e73]"
           >
             Notes / Remarks
           </label>
@@ -438,7 +424,7 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Enter detailed observations, supervisor remarks, consumables used, or follow-up notes..."
-            className="w-full resize-y rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base text-slate-900 transition placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:text-sm"
+            className="w-full resize-y rounded-xl border border-black/10 bg-[#f5f5f7]/60 px-3.5 py-2.5 text-base text-[#1d1d1f] transition placeholder:text-[#86868b] hover:border-black/20 focus:border-[#0071e3] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0071e3]/15 sm:text-sm"
           />
         </div>
 
@@ -471,10 +457,10 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
               handleFilesSelected(e.dataTransfer.files);
             }}
             onClick={() => fileInputRef.current?.click()}
-            className={`cursor-pointer rounded-2xl border-2 border-dashed p-5 text-center transition-all ${
+            className={`cursor-pointer rounded-2xl border border-dashed p-5 text-center transition-all ${
               dragOver
-                ? 'border-indigo-500 bg-indigo-50/70'
-                : 'border-slate-200 bg-slate-50/60 hover:border-indigo-300 hover:bg-indigo-50/30'
+                ? 'border-[#0071e3] bg-[#0071e3]/5'
+                : 'border-black/15 bg-[#f5f5f7]/60 hover:border-[#0071e3]/50 hover:bg-[#f5f5f7]'
             }`}
           >
             <input
@@ -499,13 +485,13 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
               }}
               className="hidden"
             />
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-xs ring-1 ring-slate-200/80">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#0071e3] shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.06]">
               <UploadCloud className="h-5 w-5" />
             </div>
-            <p className="mt-2.5 text-sm font-semibold text-slate-700">
+            <p className="mt-2.5 text-sm font-medium text-[#1d1d1f]">
               Tap to attach Photos or PDFs, or drag &amp; drop here
             </p>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-0.5 text-xs text-[#86868b]">
               Supports JPG, PNG, WEBP, HEIC &amp; PDF (auto-optimized for mobile)
             </p>
             <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
@@ -515,7 +501,7 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
                   e.stopPropagation();
                   cameraInputRef.current?.click();
                 }}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-2xs transition hover:bg-indigo-50 sm:hidden"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-black/10 bg-white px-3.5 py-1.5 text-xs font-medium text-[#0071e3] shadow-2xs transition hover:bg-[#e8f2ff] sm:hidden"
               >
                 <Camera className="h-4 w-4" />
                 Take Photo
@@ -526,7 +512,7 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
                   e.stopPropagation();
                   fileInputRef.current?.click();
                 }}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 sm:hidden"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-black/10 bg-white px-3.5 py-1.5 text-xs font-medium text-[#1d1d1f] shadow-2xs transition hover:bg-slate-50 sm:hidden"
               >
                 <Paperclip className="h-4 w-4" />
                 Browse Photo / PDF
@@ -577,12 +563,12 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
         </div>
 
         {/* Form Actions */}
-        <div className="flex flex-col-reverse gap-2.5 border-t border-slate-100 pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-3">
+        <div className="flex flex-col-reverse gap-2.5 border-t border-black/[0.06] pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-3">
           <button
             type="button"
             onClick={handleReset}
             disabled={submitting}
-            className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 sm:w-auto"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-black/10 bg-[#f5f5f7] px-4 py-2 text-sm font-medium text-[#1d1d1f] transition hover:bg-[#e8e8ed] disabled:opacity-50 sm:w-auto"
           >
             <RotateCcw className="h-4 w-4" />
             Reset
@@ -591,7 +577,7 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/25 transition hover:bg-indigo-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#0071e3] px-6 py-2.5 text-sm font-medium text-white shadow-[0_1px_2px_rgba(0,113,227,0.3)] transition hover:bg-[#0077ed] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
           >
             {submitting ? (
               <>
