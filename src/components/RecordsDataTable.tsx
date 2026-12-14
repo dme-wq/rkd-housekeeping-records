@@ -252,68 +252,68 @@ export const RecordsDataTable: React.FC<RecordsDataTableProps> = ({
   return (
     <div className="space-y-3">
       {/* Compact Centered Mini Scorecard Directly Above DataTable */}
-      <div className="mx-auto max-w-2xl">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5">
-          <div className="relative overflow-hidden rounded-[14px] bg-[#16181d] px-3 py-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.07)] ring-1 ring-black/10">
-            <div className="pointer-events-none absolute -left-4 -top-4 h-12 w-12 rounded-full bg-gradient-to-br from-[#ff5540] to-[#e91e63]" />
-            <div className="relative z-10 flex items-center justify-between gap-2">
-              <ClipboardList className="h-3.5 w-3.5 text-white" strokeWidth={2} />
+      <div className="mx-auto max-w-[460px]">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="relative overflow-hidden rounded-[13px] bg-[#16181d] px-2.5 py-2 shadow-[0_4px_12px_rgba(0,0,0,0.07)] ring-1 ring-black/10">
+            <div className="pointer-events-none absolute -left-3.5 -top-3.5 h-10 w-10 rounded-full bg-gradient-to-br from-[#ff5540] to-[#e91e63]" />
+            <div className="relative z-10 flex items-center justify-between gap-1.5">
+              <ClipboardList className="h-3 w-3 text-white" strokeWidth={2} />
               <div className="text-right">
                 <p className="tabular-nums text-[15px] font-semibold leading-none text-white">
                   {tableStats.showing}
                   {tableStats.showing !== tableStats.total && (
-                    <span className="ml-1 text-[10px] font-normal text-white/45">
-                      / {tableStats.total}
+                    <span className="ml-0.5 text-[10px] font-normal text-white/45">
+                      /{tableStats.total}
                     </span>
                   )}
                 </p>
                 <p className="mt-1 text-[10px] font-medium text-white/60">
-                  Records Entered
+                  Records
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-[14px] bg-[#16181d] px-3 py-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.07)] ring-1 ring-black/10">
-            <div className="pointer-events-none absolute -left-4 -top-4 h-12 w-12 rounded-full bg-gradient-to-br from-[#ffb340] to-[#ff6b00]" />
-            <div className="relative z-10 flex items-center justify-between gap-2">
-              <Sun className="h-3.5 w-3.5 text-white" strokeWidth={2} />
+          <div className="relative overflow-hidden rounded-[13px] bg-[#16181d] px-2.5 py-2 shadow-[0_4px_12px_rgba(0,0,0,0.07)] ring-1 ring-black/10">
+            <div className="pointer-events-none absolute -left-3.5 -top-3.5 h-10 w-10 rounded-full bg-gradient-to-br from-[#ffb340] to-[#ff6b00]" />
+            <div className="relative z-10 flex items-center justify-between gap-1.5">
+              <Sun className="h-3 w-3 text-white" strokeWidth={2} />
               <div className="text-right">
                 <p className="tabular-nums text-[15px] font-semibold leading-none text-white">
                   {tableStats.morning}
                 </p>
                 <p className="mt-1 text-[10px] font-medium text-white/60">
-                  Morning Shift
+                  Morning
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-[14px] bg-[#16181d] px-3 py-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.07)] ring-1 ring-black/10">
-            <div className="pointer-events-none absolute -left-4 -top-4 h-12 w-12 rounded-full bg-gradient-to-br from-[#38bdf8] to-[#0071e3]" />
-            <div className="relative z-10 flex items-center justify-between gap-2">
-              <Moon className="h-3.5 w-3.5 text-white" strokeWidth={2} />
+          <div className="relative overflow-hidden rounded-[13px] bg-[#16181d] px-2.5 py-2 shadow-[0_4px_12px_rgba(0,0,0,0.07)] ring-1 ring-black/10">
+            <div className="pointer-events-none absolute -left-3.5 -top-3.5 h-10 w-10 rounded-full bg-gradient-to-br from-[#38bdf8] to-[#0071e3]" />
+            <div className="relative z-10 flex items-center justify-between gap-1.5">
+              <Moon className="h-3 w-3 text-white" strokeWidth={2} />
               <div className="text-right">
                 <p className="tabular-nums text-[15px] font-semibold leading-none text-white">
                   {tableStats.evening}
                 </p>
                 <p className="mt-1 text-[10px] font-medium text-white/60">
-                  Evening Shift
+                  Evening
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-[14px] bg-[#16181d] px-3 py-2.5 shadow-[0_4px_14px_rgba(0,0,0,0.07)] ring-1 ring-black/10">
-            <div className="pointer-events-none absolute -left-4 -top-4 h-12 w-12 rounded-full bg-gradient-to-br from-[#34d399] to-[#059669]" />
-            <div className="relative z-10 flex items-center justify-between gap-2">
-              <Paperclip className="h-3.5 w-3.5 text-white" strokeWidth={2} />
+          <div className="relative overflow-hidden rounded-[13px] bg-[#16181d] px-2.5 py-2 shadow-[0_4px_12px_rgba(0,0,0,0.07)] ring-1 ring-black/10">
+            <div className="pointer-events-none absolute -left-3.5 -top-3.5 h-10 w-10 rounded-full bg-gradient-to-br from-[#34d399] to-[#059669]" />
+            <div className="relative z-10 flex items-center justify-between gap-1.5">
+              <Paperclip className="h-3 w-3 text-white" strokeWidth={2} />
               <div className="text-right">
                 <p className="tabular-nums text-[15px] font-semibold leading-none text-white">
                   {tableStats.withAttachments}
                 </p>
                 <p className="mt-1 text-[10px] font-medium text-white/60">
-                  With Files
+                  Files
                 </p>
               </div>
             </div>

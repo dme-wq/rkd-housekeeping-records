@@ -166,35 +166,35 @@ export function App() {
         {/* Centered Compact Scorecard Stats (Obsidian + Corner Gradient Arc) */}
         <section
           aria-label="Housekeeping Summary"
-          className="mx-auto max-w-2xl"
+          className="mx-auto max-w-[500px]"
         >
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {/* Total Records */}
-            <div className="relative overflow-hidden rounded-[18px] bg-[#16181d] px-3.5 py-3 shadow-[0_8px_20px_rgba(0,0,0,0.08)] ring-1 ring-black/10">
-              <div className="pointer-events-none absolute -left-5 -top-5 h-16 w-16 rounded-full bg-gradient-to-br from-[#ff5540] to-[#e91e63] shadow-[0_0_0_1px_rgba(0,0,0,0.2)]" />
-              <div className="relative z-10 flex items-start justify-between">
-                <ClipboardList className="h-4 w-4 text-white" strokeWidth={2} />
+            <div className="relative overflow-hidden rounded-[15px] bg-[#16181d] px-2.5 py-2.5 shadow-[0_6px_16px_rgba(0,0,0,0.08)] ring-1 ring-black/10">
+              <div className="pointer-events-none absolute -left-4 -top-4 h-12 w-12 rounded-full bg-gradient-to-br from-[#ff5540] to-[#e91e63] shadow-[0_0_0_1px_rgba(0,0,0,0.2)]" />
+              <div className="relative z-10 flex items-start justify-between gap-1.5">
+                <ClipboardList className="h-3.5 w-3.5 text-white" strokeWidth={2} />
                 <div className="text-right">
-                  <p className="tabular-nums text-xl font-semibold leading-none tracking-tight text-white">
+                  <p className="tabular-nums text-[17px] font-semibold leading-none tracking-tight text-white">
                     {kpis.total}
                   </p>
-                  <p className="mt-1.5 text-[11px] font-medium text-white/65">
-                    Total Records
+                  <p className="mt-1 text-[10px] font-medium text-white/65">
+                    Total
                   </p>
                 </div>
               </div>
             </div>
 
             {/* Today's Entries */}
-            <div className="relative overflow-hidden rounded-[18px] bg-[#16181d] px-3.5 py-3 shadow-[0_8px_20px_rgba(0,0,0,0.08)] ring-1 ring-black/10">
-              <div className="pointer-events-none absolute -left-5 -top-5 h-16 w-16 rounded-full bg-gradient-to-br from-[#34d399] to-[#059669] shadow-[0_0_0_1px_rgba(0,0,0,0.2)]" />
-              <div className="relative z-10 flex items-start justify-between">
-                <CalendarCheck className="h-4 w-4 text-white" strokeWidth={2} />
+            <div className="relative overflow-hidden rounded-[15px] bg-[#16181d] px-2.5 py-2.5 shadow-[0_6px_16px_rgba(0,0,0,0.08)] ring-1 ring-black/10">
+              <div className="pointer-events-none absolute -left-4 -top-4 h-12 w-12 rounded-full bg-gradient-to-br from-[#34d399] to-[#059669] shadow-[0_0_0_1px_rgba(0,0,0,0.2)]" />
+              <div className="relative z-10 flex items-start justify-between gap-1.5">
+                <CalendarCheck className="h-3.5 w-3.5 text-white" strokeWidth={2} />
                 <div className="text-right">
-                  <p className="tabular-nums text-xl font-semibold leading-none tracking-tight text-white">
+                  <p className="tabular-nums text-[17px] font-semibold leading-none tracking-tight text-white">
                     {kpis.todayTotal}
                   </p>
-                  <p className="mt-1.5 text-[11px] font-medium text-white/65">
+                  <p className="mt-1 text-[10px] font-medium text-white/65">
                     Today
                   </p>
                 </div>
@@ -202,33 +202,33 @@ export function App() {
             </div>
 
             {/* Today's Shifts */}
-            <div className="relative overflow-hidden rounded-[18px] bg-[#16181d] px-3.5 py-3 shadow-[0_8px_20px_rgba(0,0,0,0.08)] ring-1 ring-black/10">
-              <div className="pointer-events-none absolute -left-5 -top-5 h-16 w-16 rounded-full bg-gradient-to-br from-[#ffb340] to-[#ff6b00] shadow-[0_0_0_1px_rgba(0,0,0,0.2)]" />
-              <div className="relative z-10 flex items-start justify-between">
-                <Sun className="h-4 w-4 text-white" strokeWidth={2} />
+            <div className="relative overflow-hidden rounded-[15px] bg-[#16181d] px-2.5 py-2.5 shadow-[0_6px_16px_rgba(0,0,0,0.08)] ring-1 ring-black/10">
+              <div className="pointer-events-none absolute -left-4 -top-4 h-12 w-12 rounded-full bg-gradient-to-br from-[#ffb340] to-[#ff6b00] shadow-[0_0_0_1px_rgba(0,0,0,0.2)]" />
+              <div className="relative z-10 flex items-start justify-between gap-1.5">
+                <Sun className="h-3.5 w-3.5 text-white" strokeWidth={2} />
                 <div className="text-right">
-                  <p className="tabular-nums text-xl font-semibold leading-none tracking-tight text-white">
+                  <p className="tabular-nums text-[17px] font-semibold leading-none tracking-tight text-white">
                     {kpis.morningCount}
-                    <span className="mx-1 text-xs font-normal text-white/45">/</span>
+                    <span className="mx-0.5 text-[11px] font-normal text-white/45">/</span>
                     {kpis.eveningCount}
                   </p>
-                  <p className="mt-1.5 text-[11px] font-medium text-white/65">
-                    AM / PM Shifts
+                  <p className="mt-1 text-[10px] font-medium text-white/65">
+                    AM / PM
                   </p>
                 </div>
               </div>
             </div>
 
             {/* Active Sweepers */}
-            <div className="relative overflow-hidden rounded-[18px] bg-[#16181d] px-3.5 py-3 shadow-[0_8px_20px_rgba(0,0,0,0.08)] ring-1 ring-black/10">
-              <div className="pointer-events-none absolute -left-5 -top-5 h-16 w-16 rounded-full bg-gradient-to-br from-[#38bdf8] to-[#0071e3] shadow-[0_0_0_1px_rgba(0,0,0,0.2)]" />
-              <div className="relative z-10 flex items-start justify-between">
-                <Users className="h-4 w-4 text-white" strokeWidth={2} />
+            <div className="relative overflow-hidden rounded-[15px] bg-[#16181d] px-2.5 py-2.5 shadow-[0_6px_16px_rgba(0,0,0,0.08)] ring-1 ring-black/10">
+              <div className="pointer-events-none absolute -left-4 -top-4 h-12 w-12 rounded-full bg-gradient-to-br from-[#38bdf8] to-[#0071e3] shadow-[0_0_0_1px_rgba(0,0,0,0.2)]" />
+              <div className="relative z-10 flex items-start justify-between gap-1.5">
+                <Users className="h-3.5 w-3.5 text-white" strokeWidth={2} />
                 <div className="text-right">
-                  <p className="tabular-nums text-xl font-semibold leading-none tracking-tight text-white">
+                  <p className="tabular-nums text-[17px] font-semibold leading-none tracking-tight text-white">
                     {kpis.sweeperCount}
                   </p>
-                  <p className="mt-1.5 text-[11px] font-medium text-white/65">
+                  <p className="mt-1 text-[10px] font-medium text-white/65">
                     Sweepers
                   </p>
                 </div>
