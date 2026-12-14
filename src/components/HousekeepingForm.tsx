@@ -313,7 +313,7 @@ export const HousekeepingForm: React.FC<HousekeepingFormProps> = ({
                 onChange={(e) => onSweeperChange(e.target.value)}
                 className="min-h-[44px] w-full appearance-none rounded-xl border border-black/10 bg-[#f5f5f7]/60 px-3.5 py-2.5 pr-10 text-base font-medium text-[#1d1d1f] transition hover:border-black/20 focus:border-[#0071e3] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0071e3]/15 sm:text-sm"
               >
-                <option value="">-- Select Sweeper from Sheet --</option>
+                <option value="">-- Select Sweeper --</option>
                 {sweepers.map((name) => (
                   <option key={name} value={name}>
                     {name}
